@@ -22,12 +22,31 @@ class GeminiModel(BaseAIModel):
     def __init__(self, config: dict = None):
         super().__init__(config)
         self.api_key = os.getenv('GEMINI_API_KEY', self.config.get('api_key'))
-        # Use gemini-2.0-flash - stable flash model (free tier)
-        self.model_name = self.config.get('model', 'gemini-2.0-flash')
+        # Stable free-tier flash model; fallbacks cover retirements/quotas
+        self.model_name = self.config.get('model', 'gemini-2.5-flash')
         self.client = None
 
         if self.api_key and GEMINI_AVAILABLE:
             self._initialize()
+
+    def _model_candidates(self) -> list:
+        """Ordered Gemini models to try: primary first, then fallbacks."""
+        extras = self.config.get('fallback_models') or []
+        if isinstance(extras, str):
+            extras = [extras]
+        candidates = []
+        for name in [self.model_name, *extras]:
+            if name and name not in candidates:
+                candidates.append(name)
+        return candidates
+
+    @staticmethod
+    def _error_code(error) -> Optional[int]:
+        for attr in ('code', 'status_code'):
+            value = getattr(error, attr, None)
+            if isinstance(value, int):
+                return value
+        return None
 
     def _initialize(self):
         """Initialize Gemini client"""
@@ -56,33 +75,46 @@ class GeminiModel(BaseAIModel):
         if not self.client:
             raise RuntimeError("Gemini client not initialized. Set GEMINI_API_KEY environment variable.")
 
-        try:
-            # Build contents
-            contents = prompt
+        # Build contents
+        contents = prompt
 
-            # Build config
-            config_kwargs = {
-                "temperature": temperature,
-                "max_output_tokens": max_tokens,
-            }
-            if top_p is not None:
-                config_kwargs["top_p"] = top_p
-            config = genai_types.GenerateContentConfig(**config_kwargs)
-            if system_prompt:
-                config.system_instruction = system_prompt
+        # Build config
+        config_kwargs = {
+            "temperature": temperature,
+            "max_output_tokens": max_tokens,
+        }
+        if top_p is not None:
+            config_kwargs["top_p"] = top_p
+        config = genai_types.GenerateContentConfig(**config_kwargs)
+        if system_prompt:
+            config.system_instruction = system_prompt
 
-            # Generate
-            response = self.client.models.generate_content(
-                model=self.model_name,
-                contents=contents,
-                config=config,
-            )
+        candidates = self._model_candidates()
+        last_error = None
+        for model_name in candidates:
+            try:
+                response = self.client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+                if model_name != self.model_name:
+                    self.logger.info(f"Gemini switched to fallback model: {model_name}")
+                    self.model_name = model_name
+                return response.text
+            except Exception as e:
+                last_error = e
+                code = self._error_code(e)
+                self.logger.warning(
+                    f"Gemini model '{model_name}' failed (code {code}): {e}"
+                )
+                # Only a model-level failure justifies trying the next
+                # candidate; auth/network errors fail immediately.
+                if code not in (400, 404, 429, 500, 503):
+                    break
 
-            return response.text
-
-        except Exception as e:
-            self.logger.error(f"Gemini generation failed: {e}")
-            raise
+        self.logger.error(f"Gemini generation failed: {last_error}")
+        raise last_error if last_error else RuntimeError("Gemini generation failed")
 
     def is_available(self) -> bool:
         """Check if Gemini is available"""

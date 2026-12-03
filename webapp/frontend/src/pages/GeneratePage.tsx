@@ -354,11 +354,19 @@ const GeneratePage: React.FC = () => {
                         </>
                       );
                     })()}
-                    <p>
-                      Check the model slug in <code>configs/ai_models.yaml</code> (OpenRouter
-                      retires <code>:free</code> models), set <code>OPENROUTER_API_KEY</code> or
-                      <code>GEMINI_API_KEY</code> on the backend, restart it, and regenerate.
-                    </p>
+                    {/daily limit/i.test(String(generatedData.metadata?.degraded_reason || '')) ? (
+                      <p>
+                        Every <code>:free</code> model shares this quota, so switching the model
+                        slug will not help. Wait for the reset time above, add OpenRouter credits,
+                        or set <code>GEMINI_API_KEY</code> on the backend and restart.
+                      </p>
+                    ) : (
+                      <p>
+                        Check the model slug in <code>configs/ai_models.yaml</code> (OpenRouter
+                        retires <code>:free</code> models), set <code>OPENROUTER_API_KEY</code> or{' '}
+                        <code>GEMINI_API_KEY</code> on the backend, restart it, and regenerate.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
