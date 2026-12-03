@@ -565,6 +565,79 @@
 .mx-auto { margin-left: auto; margin-right: auto; }
 .text-left { text-align: left; }
 
+/* ---------------------------------------------------------------------------
+   Generation-degraded banner — shown when the LLM call failed and the syllabus
+   was assembled from template placeholders. Theme-aware (uses amber token that
+   exists in both light and dark modes).
+   --------------------------------------------------------------------------- */
+.degraded-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: rgba(217, 119, 6, 0.08);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: var(--accent-amber);
+}
+
+.degraded-banner > svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.degraded-banner strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+  color: var(--accent-amber);
+}
+
+.degraded-banner p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.degraded-banner code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.05rem 0.35rem;
+  background: rgba(217, 119, 6, 0.12);
+  border-radius: 4px;
+  color: var(--accent-amber);
+}
+
+.degraded-banner em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Per-topic placeholder indicator — rendered on each topic-card whose
+   description came from the AI-failure fallback path.
+   --------------------------------------------------------------------------- */
+.topic-card.placeholder {
+  border-color: rgba(217, 119, 6, 0.35);
+  background: rgba(217, 119, 6, 0.04);
+}
+
+.placeholder-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.18);
+  color: var(--accent-amber);
+  vertical-align: middle;
+}
+
 @media (max-width: 968px) {
   .gen-results-layout {
     grid-template-columns: 1fr;

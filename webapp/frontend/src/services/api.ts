@@ -137,7 +137,7 @@ export const getSystemHealth = async (): Promise<SystemHealth> => {
   const start = performance.now();
   let data: Partial<SystemHealth> = { status: 'offline' };
   try {
-    const response = await api.get<SystemHealth>('/health');
+    const response = await api.get<SystemHealth>('/api/health');
     data = response.data;
   } catch {
     // Return offline payload on fail

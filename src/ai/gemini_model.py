@@ -43,9 +43,16 @@ class GeminiModel(BaseAIModel):
         prompt: str,
         system_prompt: Optional[str] = None,
         temperature: float = 0.7,
-        max_tokens: int = 1000
+        max_tokens: int = 1000,
+        top_p: Optional[float] = None,
+        **kwargs
     ) -> str:
-        """Generate using Gemini"""
+        """Generate using Gemini.
+
+        Extra kwargs (frequency/presence/repetition penalties, top_k, ...) are
+        accepted and ignored so ModelManager can fall back from OpenRouter
+        without a TypeError.
+        """
         if not self.client:
             raise RuntimeError("Gemini client not initialized. Set GEMINI_API_KEY environment variable.")
 
@@ -54,10 +61,13 @@ class GeminiModel(BaseAIModel):
             contents = prompt
 
             # Build config
-            config = genai_types.GenerateContentConfig(
-                temperature=temperature,
-                max_output_tokens=max_tokens,
-            )
+            config_kwargs = {
+                "temperature": temperature,
+                "max_output_tokens": max_tokens,
+            }
+            if top_p is not None:
+                config_kwargs["top_p"] = top_p
+            config = genai_types.GenerateContentConfig(**config_kwargs)
             if system_prompt:
                 config.system_instruction = system_prompt
 

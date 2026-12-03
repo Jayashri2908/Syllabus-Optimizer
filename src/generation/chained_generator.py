@@ -58,7 +58,9 @@ class ChainedSyllabusGenerator:
         self.logger = logging.getLogger(__name__)
         self.ai = model_manager or self._initialize_model_manager()
         self.validator = SyllabusValidator()
-        
+        self._degraded_sections: set = set()  # Tracks sections served from fallback
+        self._last_error: Optional[str] = None  # Last provider error, surfaced to UI
+        self._degraded_reasons: Dict[str, str] = {}  # Per-section failure reason
         self.logger.info("Initialized ChainedSyllabusGenerator")
     
     def _initialize_model_manager(self) -> ModelManager:
@@ -80,7 +82,7 @@ class ChainedSyllabusGenerator:
         self,
         course_info: Dict[str, Any],
         num_units: int = 5,
-        num_outcomes: int = 5,
+        num_outcomes: int = 5,  # clamped below to the schema's 4-8 range
         verbose: bool = False
     ) -> Dict[str, Any]:
         """
@@ -107,6 +109,15 @@ class ChainedSyllabusGenerator:
         """
         self.logger.info(f"Starting staggered generation for: {course_info.get('course_title')}")
         
+        # Reset degraded sections tracker for this generation
+        self._degraded_sections = set()
+        self._last_error = None
+        self._degraded_reasons = {}
+        
+        # The outcomes schema accepts 4-8 items; asking for fewer guarantees a
+        # validation failure and a template fallback.
+        num_outcomes = max(4, min(8, num_outcomes))
+
         # Initialize context with input info
         context = {
             **course_info,
@@ -142,6 +153,9 @@ class ChainedSyllabusGenerator:
                 import traceback
                 self.logger.error(f"Failed to generate {section}: {e}")
                 self.logger.error(f"Traceback: {traceback.format_exc()}")
+                self._degraded_sections.add(section)
+                self._last_error = str(e)
+                self._degraded_reasons[section] = str(e)
                 results[section] = self._get_fallback_section(section, context)
         
         # Assemble complete syllabus
@@ -291,17 +305,25 @@ class ChainedSyllabusGenerator:
                 
             except Exception as e:
                 self.logger.error(f"  Unit {unit_num} generation failed: {e}")
-                # Fallback for this single unit
+                # Mark units section as degraded (instance attr, no closure needed)
+                self._degraded_sections.add("units")
+                self._last_error = str(e)
+                self._degraded_reasons["units"] = str(e)
+                # Fallback for this single unit — clearly marked as placeholder
+                primary_kw = (unit_kws[0] if unit_kws else '').strip()
                 fallback_unit = {
                     'unit_number': unit_num,
-                    'title': f"{', '.join(unit_kws[:2]).title()} and Applications",
+                    'title': primary_kw.title() if len(primary_kw) > 3 else f"Unit {unit_num}: {primary_kw or course_title}",
+                    '_placeholder': True,
+                    '_placeholder_reason': 'ai_generation_failed',
                     'topics': [
                         {
                             'topic': kw.strip().title() if len(kw.strip()) > 5 else f"{kw.strip()} in {course_title}",
-                            'description': f"Covers key aspects of {kw.strip()} as applied in {course_title}. Students explore both theoretical foundations and practical implementations.",
-                            'subtopics': [f"{kw.strip()} methodology", f"{kw.strip()} applications", f"{kw.strip()} analysis"],
-                            'key_concepts': [kw.strip()],
-                            'practical_examples': [f"Apply {kw.strip()} to a real-world problem"]
+                            'description': f"[Placeholder — AI generation unavailable for Unit {unit_num}. Topic: {kw.strip()}]",
+                            'subtopics': [],
+                            'key_concepts': [],
+                            'practical_examples': [],
+                            '_placeholder': True
                         }
                         for kw in unit_kws[:5]
                     ],
@@ -534,7 +556,15 @@ class ChainedSyllabusGenerator:
                 'domain': course_info.get('domain', 'engineering'),
                 'generation_method': 'staggered_chaining',
                 'num_units': len(units_list),
-                'num_outcomes': len(outcomes_list)
+                'num_outcomes': len(outcomes_list),
+                # Degradation flag — True when ANY section used the template fallback
+                # because the AI call failed (no API key, rate limit, JSON parse error, etc.).
+                # Frontend can show a banner explaining placeholder content.
+                'ai_available': len(self._degraded_sections) == 0,
+                'degraded_sections': sorted(self._degraded_sections),
+                # Concrete provider/parse error behind the fallback, shown in the UI
+                'degraded_reason': self._last_error,
+                'degraded_reasons': dict(self._degraded_reasons),
             }
         }
         

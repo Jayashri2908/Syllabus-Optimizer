@@ -721,7 +721,9 @@ class SyllabusParser:
 
                 # Update other fields if regex got defaults
                 if structure['course_title'] == 'Unknown Course' and llm_structure.get('course_title'):
-                    structure['course_title'] = llm_structure['course_title']
+                    structure['course_title'] = re.sub(
+                        r'^\s*[:_;\-–—|]+\s*', '', str(llm_structure['course_title'])
+                    ).strip()
                 if structure['course_code'] == 'UNKNOWN' and llm_structure.get('course_code'):
                     structure['course_code'] = llm_structure['course_code']
 
@@ -843,8 +845,10 @@ Focus on finding units and learning outcomes even if the text is messy."""
                 else:
                     title = match.group(1).strip()
                 # Clean up title - remove extra whitespace and common prefixes
-                title = re.sub(r'\s+', ' ', title)
-                title = re.sub(r'^(Course|Subject|Title)[:\s]*', '', title, flags=re.IGNORECASE)
+                title = re.sub(r'\s+', ' ', title).strip()
+                title = re.sub(r'^(Course|Subject|Title)\b[:\s]*', '', title, flags=re.IGNORECASE)
+                # Drop stray separators from layouts like "Course Name\n: Title"
+                title = title.lstrip(':;-–—|').strip()
                 # Final guard: reject section-header-like "titles"
                 if title and len(title) > 3 and not re.match(
                     r'^(Outcome|Code|Type|Content|Objective|Prerequisite|Reference|Assessment|Mapping)s?$',

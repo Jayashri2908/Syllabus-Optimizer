@@ -492,7 +492,7 @@ const AnalyzePage: React.FC = () => {
               </CollapsibleCard>
 
               {positiveFindings.length > 0 && (
-                <CollapsibleCard title="What's Good" icon={<Award size={20} />} badge={positiveFindings.length} badgeColor="rgba(5,150,105,0.9)" defaultOpen={true}>
+                <CollapsibleCard title="What's Good" icon={<Award size={20} />} badge={String(positiveFindings.length)} badgeColor="rgba(5,150,105,0.9)" defaultOpen={true}>
                   <div className="positive-findings">
                     {positiveFindings.map((finding, i) => (
                       <div key={i} className="positive-finding">

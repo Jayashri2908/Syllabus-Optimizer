@@ -69,6 +69,38 @@ class ModelManager:
             self.logger.error("  OPENROUTER_API_KEY (recommended, free): https://openrouter.ai")
             self.logger.error("  GEMINI_API_KEY (free): https://makersuite.google.com/app/apikey")
     
+    def _candidate_models(
+        self,
+        task_type: str = 'generation',
+        preferred_model: Optional[str] = None
+    ) -> List[tuple]:
+        """
+        Return models to try, in order (primary provider first, fallback second).
+
+        Fallback is attempted at *call* time, not just at selection time, so a
+        provider that initialises successfully but then fails (retired model
+        slug, rate limit, outage) does not abort the whole generation.
+        """
+        if preferred_model and preferred_model in self.models:
+            return [(preferred_model, self.models[preferred_model])]
+
+        priority = self.TASK_MODEL_PRIORITY.get(task_type, ['openrouter', 'gemini'])
+        ordered = [
+            (name, self.models[name]) for name in priority if name in self.models
+        ]
+        # Include any extra configured providers not mentioned in the priority list
+        for name, model in self.models.items():
+            if name not in priority:
+                ordered.append((name, model))
+
+        if not ordered:
+            raise RuntimeError(
+                "No AI models available! Set one of these API keys:\n"
+                "  - OPENROUTER_API_KEY (recommended, free): https://openrouter.ai\n"
+                "  - GEMINI_API_KEY (free): https://makersuite.google.com/app/apikey"
+            )
+        return ordered
+
     def get_model(self, task_type: str = 'generation', preferred_model: Optional[str] = None) -> BaseAIModel:
         """
         Get best available model for task
@@ -80,25 +112,9 @@ class ModelManager:
         Returns:
             Best available model
         """
-        
-        # If specific model requested and available, use it
-        if preferred_model and preferred_model in self.models:
-            return self.models[preferred_model]
-        
-        # Get priority list for this task (OpenRouter first, Gemini fallback)
-        priority = self.TASK_MODEL_PRIORITY.get(task_type, ['openrouter', 'gemini'])
-        
-        # Return first available model in priority order
-        for model_name in priority:
-            if model_name in self.models:
-                self.logger.debug(f"Using {model_name} for {task_type}")
-                return self.models[model_name]
-        
-        raise RuntimeError(
-            "No AI models available! Set one of these API keys:\n"
-            "  - OPENROUTER_API_KEY (recommended, free): https://openrouter.ai\n"
-            "  - GEMINI_API_KEY (free): https://makersuite.google.com/app/apikey"
-        )
+        name, model = self._candidate_models(task_type, preferred_model)[0]
+        self.logger.debug(f"Using {name} for {task_type}")
+        return model
     
     def generate(
         self,
@@ -124,15 +140,21 @@ class ModelManager:
         Returns:
             Generated text
         """
-        model = self.get_model(task_type, preferred_model)
-        
-        return model.generate(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            **kwargs
-        )
+        errors = []
+        for name, model in self._candidate_models(task_type, preferred_model):
+            try:
+                return model.generate(
+                    prompt=prompt,
+                    system_prompt=system_prompt,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    **kwargs
+                )
+            except Exception as e:
+                errors.append(f"{name}: {e}")
+                self.logger.warning(f"{name} failed for {task_type}: {e}")
+
+        raise RuntimeError("All AI models failed — " + " | ".join(errors))
     
     def generate_json(
         self,
@@ -166,57 +188,85 @@ class ModelManager:
             ValueError: If JSON cannot be parsed after retries
             ValidationError: If schema validation fails after retries
         """
-        model = self.get_model(task_type, preferred_model)
-        
         # Enhance prompt with JSON instructions
-        json_prompt = f"""{prompt}
+        base_json_prompt = f"""{prompt}
 
 CRITICAL: Respond ONLY with valid JSON. 
 - No markdown code blocks (no ```)
 - No explanatory text before or after
 - Just the JSON object itself"""
-        
-        last_error = None
-        
-        for attempt in range(max_retries + 1):
-            try:
-                # Generate response
-                response = model.generate(
-                    prompt=json_prompt,
-                    system_prompt=system_prompt,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                    **kwargs
-                )
-                
-                # Extract JSON from response
-                json_data = self._extract_json(response)
-                
-                # Validate against schema if provided
-                if schema is not None:
-                    validated = schema.model_validate(json_data)
-                    return validated.model_dump()
-                
-                return json_data
-                
-            except (json.JSONDecodeError, ValidationError) as e:
-                last_error = e
-                self.logger.warning(
-                    f"JSON parse/validation failed (attempt {attempt + 1}/{max_retries + 1}): {e}"
-                )
-                
-                # On retry, add more explicit JSON instruction
-                if attempt < max_retries:
-                    json_prompt = f"""{prompt}
+
+        retry_json_prompt = f"""{prompt}
 
 IMPORTANT: Your previous response was not valid JSON. 
 Please respond with ONLY a valid JSON object.
 - Start with {{ and end with }}
 - No markdown, no code blocks, no explanations
 - Just pure JSON"""
-                    temperature = max(0.1, temperature - 0.1)  # Lower temperature for retry
-        
-        # All retries failed
+
+        last_error = None
+        provider_errors = []
+
+        # Try each provider in order. A provider that fails hard (retired model,
+        # auth error, outage) is skipped so the next provider can be attempted.
+        for name, model in self._candidate_models(task_type, preferred_model):
+            json_prompt = base_json_prompt
+            attempt_temperature = temperature
+
+            for attempt in range(max_retries + 1):
+                try:
+                    # Generate response
+                    response = model.generate(
+                        prompt=json_prompt,
+                        system_prompt=system_prompt,
+                        temperature=attempt_temperature,
+                        max_tokens=max_tokens,
+                        **kwargs
+                    )
+
+                    # Extract JSON from response
+                    json_data = self._extract_json(response)
+
+                    # Validate against schema if provided
+                    if schema is not None:
+                        validated = schema.model_validate(json_data)
+                        return validated.model_dump()
+
+                    return json_data
+
+                except (json.JSONDecodeError, ValidationError) as e:
+                    last_error = e
+                    self.logger.warning(
+                        f"{name}: JSON parse/validation failed "
+                        f"(attempt {attempt + 1}/{max_retries + 1}): {e}"
+                    )
+
+                    # On retry, explain the actual failure. Telling the model
+                    # its JSON was malformed when it was merely out of range
+                    # wastes a retry and never fixes the constraint.
+                    if attempt < max_retries:
+                        if isinstance(e, ValidationError):
+                            json_prompt = f"""{prompt}
+
+IMPORTANT: Your previous response was valid JSON but failed schema validation:
+{e}
+
+Fix those specific issues and respond with ONLY the corrected JSON object."""
+                        else:
+                            json_prompt = retry_json_prompt
+                        # Lower temperature for retry
+                        attempt_temperature = max(0.1, attempt_temperature - 0.1)
+
+                except Exception as e:
+                    last_error = e
+                    provider_errors.append(f"{name}: {e}")
+                    self.logger.warning(f"{name} failed while generating JSON: {e}")
+                    break  # Try the next provider
+
+        if provider_errors:
+            raise RuntimeError("All AI models failed — " + " | ".join(provider_errors))
+
+        # All retries on all providers failed to produce parseable JSON
         raise ValueError(f"Failed to generate valid JSON after {max_retries + 1} attempts: {last_error}")
     
     def _extract_json(self, response: str) -> Dict[str, Any]:

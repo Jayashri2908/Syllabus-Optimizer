@@ -3,7 +3,7 @@ import { useSyllabus } from '../context/SyllabusContext';
 import { generateSyllabus, exportPDF } from '../services/api';
 import { SyllabusData, LearningOutcome, GenerateRequest } from '../types';
 import SkeletonLoader from '../components/SkeletonLoader';
-import { ChevronRight, ChevronDown, Activity, Download, Edit2, Save, Cpu, FlaskConical, Palette, Briefcase, Sparkles } from 'lucide-react';
+import { ChevronRight, ChevronDown, Activity, Download, Edit2, Save, Cpu, FlaskConical, Palette, Briefcase, Sparkles, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import './GeneratePage.css';
@@ -316,6 +316,42 @@ const GeneratePage: React.FC = () => {
                 </div>
               </div>
 
+              {generatedData.metadata?.ai_available === false && (
+                <div className="degraded-banner mt-4">
+                  <AlertTriangle size={20} />
+                  <div>
+                    <strong>AI generation unavailable — placeholder content shown.</strong>
+                    <p>
+                      These sections were filled with templates because the LLM call failed:&nbsp;
+                      <em>{(generatedData.metadata?.degraded_sections || []).join(', ') || 'all'}</em>.
+                    </p>
+                    {Object.keys(generatedData.metadata?.degraded_reasons || {}).length > 0 ? (
+                      <details>
+                        <summary>Show error details</summary>
+                        <ul>
+                          {Object.entries(generatedData.metadata?.degraded_reasons || {}).map(
+                            ([section, reason]) => (
+                              <li key={section}>
+                                <code>{section}</code>: {String(reason).slice(0, 400)}
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      </details>
+                    ) : generatedData.metadata?.degraded_reason ? (
+                      <p>
+                        <code>{generatedData.metadata.degraded_reason}</code>
+                      </p>
+                    ) : null}
+                    <p>
+                      Check the model slug in <code>configs/ai_models.yaml</code> (OpenRouter
+                      retires <code>:free</code> models), set <code>OPENROUTER_API_KEY</code> or
+                      <code>GEMINI_API_KEY</code> on the backend, restart it, and regenerate.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="gen-results-layout mt-4">
                 <div className="gen-main-col">
                   <h3>
@@ -385,18 +421,21 @@ const GeneratePage: React.FC = () => {
                                 {unit.topics?.map((topic, ti) => {
                                   const topicName = typeof topic === 'object' ? topic.topic : topic;
                                   const topicObj = typeof topic === 'object' ? topic : null;
-                                  const hasDetails = topicObj && (
-                                    (topicObj.description && topicObj.description.length > 0) ||
-                                    (topicObj.subtopics && topicObj.subtopics.length > 0) ||
-                                    (topicObj.key_concepts && topicObj.key_concepts.length > 0) ||
-                                    (topicObj.practical_examples && topicObj.practical_examples.length > 0)
+                                  const isPlaceholder = Boolean(topicObj?._placeholder);
+                                  const hasDetails = isPlaceholder || (
+                                    topicObj && (
+                                      (topicObj.description && topicObj.description.length > 0) ||
+                                      (topicObj.subtopics && topicObj.subtopics.length > 0) ||
+                                      (topicObj.key_concepts && topicObj.key_concepts.length > 0) ||
+                                      (topicObj.practical_examples && topicObj.practical_examples.length > 0)
+                                    )
                                   );
                                   const topicKey = `${idx}-${ti}`;
                                   const isExpanded = expandedTopic === topicKey;
                                   return (
                                     <motion.div
                                       key={ti}
-                                      className={`topic-card${hasDetails ? ' expandable' : ''}`}
+                                      className={`topic-card${hasDetails ? ' expandable' : ''}${isPlaceholder ? ' placeholder' : ''}`}
                                       initial={{ opacity: 0, y: 8 }}
                                       animate={{ opacity: 1, y: 0 }}
                                       transition={{ delay: ti * 0.04, duration: 0.3 }}
@@ -406,7 +445,10 @@ const GeneratePage: React.FC = () => {
                                         onClick={() => hasDetails && setExpandedTopic(isExpanded ? null : topicKey)}
                                         disabled={!hasDetails}
                                       >
-                                        <span className="topic-card-title">{topicName}</span>
+                                        <span className="topic-card-title">
+                                          {topicName}
+                                          {isPlaceholder && <span className="placeholder-tag">Placeholder</span>}
+                                        </span>
                                         {hasDetails && (
                                           <motion.span
                                             animate={{ rotate: isExpanded ? 180 : 0 }}

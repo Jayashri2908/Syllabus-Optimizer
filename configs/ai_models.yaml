@@ -1,9 +1,20 @@
 # AI Models Configuration - OpenRouter (PRIMARY) + Gemini (FALLBACK)
 
-# OpenRouter - Nvidia Nemotron (PRIMARY - FREE)
+# OpenRouter (PRIMARY - FREE)
 openrouter:
   enabled: true
-  model: 'nvidia/nemotron-3-nano-30b-a3b:free'
+  # Verify a :free slug is still live before relying on it:
+  #   python get_openrouter_list.py
+  model: 'google/gemma-4-31b-it:free'
+  # Tried in order when the primary slug is retired, rate-limited, or down.
+  # OpenRouter retires :free slugs regularly, so keep this list fresh.
+  fallback_models:
+    - 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'
+    - 'google/gemma-4-26b-a4b-it:free'
+    - 'nvidia/nemotron-3.5-lightning:free'
+  # Free models here are reasoning-capable. With reasoning left on, they spend
+  # the whole max_tokens budget thinking and return empty JSON content.
+  reasoning: false
   # Set OPENROUTER_API_KEY environment variable
   # Get free key: https://openrouter.ai
 

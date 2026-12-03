@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSyllabus } from '../context/SyllabusContext';
 import { uploadSyllabus, optimizeSyllabus, exportPDF } from '../services/api';
-import { SyllabusData, LearningOutcome, Unit } from '../types';
+import { SyllabusData, LearningOutcome, Unit, UnitTopic } from '../types';
 import FileUploader from '../components/FileUploader';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { Database, Check, Download, ArrowRight, RefreshCw, ChevronDown, ChevronUp, Zap, FileText, Layers } from 'lucide-react';
@@ -58,6 +58,9 @@ const DiffUnit: React.FC<{
 
   const origTopics = original?.topics || [];
   const optTopics = optimized?.topics || [];
+  // Topics arrive as plain strings or rich UnitTopic objects depending on the
+  // generator; render the label in both cases.
+  const topicLabel = (t: string | UnitTopic) => (typeof t === 'string' ? t : t.topic);
   const addedTopics = optTopics.filter(t => !origTopics.includes(t));
   const removedTopics = origTopics.filter(t => !optTopics.includes(t));
   const hasChanges = addedTopics.length > 0 || removedTopics.length > 0 ||
@@ -97,13 +100,13 @@ const DiffUnit: React.FC<{
                 const isAdded = addedTopics.includes(topic);
                 return (
                   <span key={i} className={`topic-chip ${isAdded ? 'topic-added' : 'topic-kept'}`}>
-                    {isAdded && <Zap size={10} />}{topic}
+                    {isAdded && <Zap size={10} />}{topicLabel(topic)}
                   </span>
                 );
               })}
               {removedTopics.map((topic, i) => (
                 <span key={`rm-${i}`} className="topic-chip topic-removed">
-                  {topic}
+                  {topicLabel(topic)}
                 </span>
               ))}
             </div>

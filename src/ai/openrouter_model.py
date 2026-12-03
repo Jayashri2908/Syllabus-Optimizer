@@ -21,12 +21,36 @@ class OpenRouterModel(BaseAIModel):
     def __init__(self, config: dict = None):
         super().__init__(config)
         self.api_key = os.getenv('OPENROUTER_API_KEY', self.config.get('api_key'))
-        # Default to Gemini 2.0 Flash (Free)
-        self.model_name = self.config.get('model', 'google/gemini-2.0-flash-exp:free')
+        # Default to a currently-live free model
+        self.model_name = self.config.get('model', 'google/gemma-4-31b-it:free')
+        # Reasoning models spend the output budget on hidden thinking before
+        # emitting JSON, which returned empty content (finish_reason=length).
+        # Disable by default; set `reasoning: true` in config to opt back in.
+        self.reasoning_enabled = bool(self.config.get('reasoning', False))
         self.client = None
         
         if self.api_key and OPENAI_AVAILABLE:
             self._initialize()
+
+    def _model_candidates(self) -> list:
+        """Ordered model slugs to try: primary first, then configured fallbacks."""
+        extras = self.config.get('fallback_models') or []
+        if isinstance(extras, str):
+            extras = [extras]
+        candidates = []
+        for name in [self.model_name, *extras]:
+            if name and name not in candidates:
+                candidates.append(name)
+        return candidates
+
+    @staticmethod
+    def _status_code(error) -> Optional[int]:
+        """Best-effort HTTP status extraction from OpenAI/OpenRouter errors."""
+        for attr in ('status_code', 'http_status', 'code'):
+            value = getattr(error, attr, None)
+            if isinstance(value, int):
+                return value
+        return None
     
     def _initialize(self):
         """Initialize OpenRouter client"""
@@ -88,17 +112,24 @@ class OpenRouterModel(BaseAIModel):
         
         # OpenRouter specific/extra parameters can be passed in 'extra_body'
         extra_body = {}
+        if 'reasoning' in self.config:
+            extra_body["reasoning"] = {"enabled": self.reasoning_enabled}
         if top_k is not None: extra_body["top_k"] = top_k
         if repetition_penalty is not None: extra_body["repetition_penalty"] = repetition_penalty
         
         if extra_body:
             api_params["extra_body"] = extra_body
 
-        # Retry with exponential backoff
-        max_retries = 3
+        # Retry across the model ring. Retired free slugs (404) and rate limits
+        # (429) are permanent for that slug, so rotate to the next fallback
+        # immediately instead of sleeping and retrying the same broken model.
+        candidates = self._model_candidates()
+        max_attempts = max(3, len(candidates))
         last_error = None
-        
-        for attempt in range(max_retries):
+
+        for attempt in range(max_attempts):
+            model_name = candidates[attempt % len(candidates)]
+            api_params["model"] = model_name
             try:
                 # Generate using OpenRouter
                 response = self.client.chat.completions.create(**api_params)
@@ -126,17 +157,40 @@ class OpenRouterModel(BaseAIModel):
                     self.logger.warning(f"OpenRouter returned None content, finish_reason: {finish_reason}")
                     raise RuntimeError(f"OpenRouter returned empty content (finish_reason: {finish_reason})")
                 
+                if model_name != self.model_name:
+                    self.logger.info(f"OpenRouter switched to fallback model: {model_name}")
+                    self.model_name = model_name
                 return content
                 
             except Exception as e:
                 last_error = e
+                status = self._status_code(e)
+                remaining = max_attempts - attempt - 1
+
+                # Invalid key / forbidden: no model or retry will help.
+                if status in (401, 403):
+                    break
+
+                if remaining == 0:
+                    break
+
+                if status in (400, 404, 429) or (status is not None and status >= 500):
+                    next_model = candidates[(attempt + 1) % len(candidates)]
+                    self.logger.warning(
+                        f"OpenRouter attempt {attempt + 1}/{max_attempts} failed on "
+                        f"'{model_name}' (HTTP {status}): {e}. Trying '{next_model}'..."
+                    )
+                    continue
+
                 wait_time = (2 ** attempt) * 1  # 1s, 2s, 4s
-                self.logger.warning(f"OpenRouter attempt {attempt + 1}/{max_retries} failed: {e}. Retrying in {wait_time}s...")
-                if attempt < max_retries - 1:
-                    time.sleep(wait_time)
+                self.logger.warning(
+                    f"OpenRouter attempt {attempt + 1}/{max_attempts} failed: {e}. "
+                    f"Retrying in {wait_time}s..."
+                )
+                time.sleep(wait_time)
         
-        self.logger.error(f"OpenRouter generation failed after {max_retries} attempts: {last_error}")
-        raise RuntimeError(f"OpenRouter failed after {max_retries} retries: {last_error}")
+        self.logger.error(f"OpenRouter generation failed after {max_attempts} attempts: {last_error}")
+        raise RuntimeError(f"OpenRouter failed after {max_attempts} attempts: {last_error}")
     
     def is_available(self) -> bool:
         """Check if OpenRouter is available"""

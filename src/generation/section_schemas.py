@@ -28,7 +28,9 @@ class OverviewSection(BaseModel):
     overview_text: str = Field(
         ..., 
         min_length=100, 
-        max_length=600,
+        # 4-5 sentences routinely exceed 600 characters; the old cap rejected
+        # otherwise-valid output and forced the template fallback.
+        max_length=900,
         description="4-5 sentence course overview"
     )
     
