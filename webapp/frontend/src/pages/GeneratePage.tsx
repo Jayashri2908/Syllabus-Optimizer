@@ -325,24 +325,35 @@ const GeneratePage: React.FC = () => {
                       These sections were filled with templates because the LLM call failed:&nbsp;
                       <em>{(generatedData.metadata?.degraded_sections || []).join(', ') || 'all'}</em>.
                     </p>
-                    {Object.keys(generatedData.metadata?.degraded_reasons || {}).length > 0 ? (
-                      <details>
-                        <summary>Show error details</summary>
-                        <ul>
-                          {Object.entries(generatedData.metadata?.degraded_reasons || {}).map(
-                            ([section, reason]) => (
-                              <li key={section}>
-                                <code>{section}</code>: {String(reason).slice(0, 400)}
-                              </li>
-                            ),
+                    {(() => {
+                      const entries = Object.entries(
+                        generatedData.metadata?.degraded_reasons || {},
+                      );
+                      const primary =
+                        generatedData.metadata?.degraded_reason ||
+                        (entries.length ? String(entries[0][1]) : '');
+                      return (
+                        <>
+                          {primary && (
+                            <p>
+                              Reason: <code>{String(primary).slice(0, 300)}</code>
+                            </p>
                           )}
-                        </ul>
-                      </details>
-                    ) : generatedData.metadata?.degraded_reason ? (
-                      <p>
-                        <code>{generatedData.metadata.degraded_reason}</code>
-                      </p>
-                    ) : null}
+                          {entries.length > 1 && (
+                            <details>
+                              <summary>Show error details</summary>
+                              <ul>
+                                {entries.map(([section, reason]) => (
+                                  <li key={section}>
+                                    <code>{section}</code>: {String(reason).slice(0, 400)}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+                        </>
+                      );
+                    })()}
                     <p>
                       Check the model slug in <code>configs/ai_models.yaml</code> (OpenRouter
                       retires <code>:free</code> models), set <code>OPENROUTER_API_KEY</code> or

@@ -4,7 +4,9 @@ Unified API for multiple providers (Xiaomi MiMo, OpenAI, Anthropic, etc.)
 """
 
 import os
+import re
 import time
+from datetime import datetime
 from typing import Optional
 from .base_model import BaseAIModel
 
@@ -42,6 +44,35 @@ class OpenRouterModel(BaseAIModel):
             if name and name not in candidates:
                 candidates.append(name)
         return candidates
+
+    @staticmethod
+    def _is_daily_quota_error(error) -> bool:
+        """True when the account-wide free-model daily cap is exhausted.
+
+        Unlike a per-model rate limit, this affects every ':free' slug at once,
+        so rotating to another fallback is pointless.
+        """
+        text = str(error)
+        return 'free-models-per-day' in text or 'openrouter_free_tier_daily' in text
+
+    @staticmethod
+    def _daily_quota_message(error) -> str:
+        text = str(error)
+        match = re.search(r"X-RateLimit-Reset'?:\s*'?(\d{10,13})", text)
+        when = ""
+        if match:
+            epoch = int(match.group(1))
+            if epoch > 10 ** 12:
+                epoch //= 1000
+            try:
+                when = f"; resets at {datetime.fromtimestamp(epoch):%Y-%m-%d %H:%M}"
+            except (OverflowError, OSError, ValueError):
+                when = ""
+        return (
+            "OpenRouter free-model daily limit reached (50 requests/day)" + when +
+            ". Add $10 credits for 1000/day (https://openrouter.ai/settings/credits)"
+            " or set GEMINI_API_KEY so the backend can fall back."
+        )
 
     @staticmethod
     def _status_code(error) -> Optional[int]:
@@ -164,6 +195,14 @@ class OpenRouterModel(BaseAIModel):
                 
             except Exception as e:
                 last_error = e
+
+                # Account-wide daily cap: every free slug is blocked, so stop
+                # immediately with an actionable message instead of rotating.
+                if self._is_daily_quota_error(e):
+                    message = self._daily_quota_message(e)
+                    self.logger.error(message)
+                    raise RuntimeError(message) from e
+
                 status = self._status_code(e)
                 remaining = max_attempts - attempt - 1
 
