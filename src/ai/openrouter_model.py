@@ -6,7 +6,7 @@ Unified API for multiple providers (Xiaomi MiMo, OpenAI, Anthropic, etc.)
 import os
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 from .base_model import BaseAIModel
 
@@ -30,6 +30,9 @@ class OpenRouterModel(BaseAIModel):
         # Disable by default; set `reasoning: true` in config to opt back in.
         self.reasoning_enabled = bool(self.config.get('reasoning', False))
         self.client = None
+        # Set after the account-wide daily cap is hit, so subsequent sections
+        # skip OpenRouter instead of failing again for every call.
+        self._quota_blocked_until: Optional[datetime] = None
         
         if self.api_key and OPENAI_AVAILABLE:
             self._initialize()
@@ -56,18 +59,23 @@ class OpenRouterModel(BaseAIModel):
         return 'free-models-per-day' in text or 'openrouter_free_tier_daily' in text
 
     @staticmethod
+    def _quota_reset_time(error) -> Optional[datetime]:
+        """Parse OpenRouter's X-RateLimit-Reset header from the error text."""
+        match = re.search(r"X-RateLimit-Reset'?:\s*'?(\d{10,13})", str(error))
+        if not match:
+            return None
+        epoch = int(match.group(1))
+        if epoch > 10 ** 12:
+            epoch //= 1000
+        try:
+            return datetime.fromtimestamp(epoch)
+        except (OverflowError, OSError, ValueError):
+            return None
+
+    @staticmethod
     def _daily_quota_message(error) -> str:
-        text = str(error)
-        match = re.search(r"X-RateLimit-Reset'?:\s*'?(\d{10,13})", text)
-        when = ""
-        if match:
-            epoch = int(match.group(1))
-            if epoch > 10 ** 12:
-                epoch //= 1000
-            try:
-                when = f"; resets at {datetime.fromtimestamp(epoch):%Y-%m-%d %H:%M}"
-            except (OverflowError, OSError, ValueError):
-                when = ""
+        reset = OpenRouterModel._quota_reset_time(error)
+        when = f"; resets at {reset:%Y-%m-%d %H:%M}" if reset else ""
         return (
             "OpenRouter free-model daily limit reached (50 requests/day)" + when +
             ". Add $10 credits for 1000/day (https://openrouter.ai/settings/credits)"
@@ -201,6 +209,10 @@ class OpenRouterModel(BaseAIModel):
                 if self._is_daily_quota_error(e):
                     message = self._daily_quota_message(e)
                     self.logger.error(message)
+                    # Stop retrying OpenRouter for the rest of this run.
+                    self._quota_blocked_until = (
+                        self._quota_reset_time(e) or datetime.now() + timedelta(minutes=30)
+                    )
                     raise RuntimeError(message) from e
 
                 status = self._status_code(e)
@@ -233,6 +245,8 @@ class OpenRouterModel(BaseAIModel):
     
     def is_available(self) -> bool:
         """Check if OpenRouter is available"""
+        if self._quota_blocked_until is not None and datetime.now() < self._quota_blocked_until:
+            return False
         return OPENAI_AVAILABLE and self.api_key is not None and self.client is not None
     
     def get_model_info(self) -> dict:

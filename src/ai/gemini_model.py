@@ -23,7 +23,7 @@ class GeminiModel(BaseAIModel):
         super().__init__(config)
         self.api_key = os.getenv('GEMINI_API_KEY', self.config.get('api_key'))
         # Stable free-tier flash model; fallbacks cover retirements/quotas
-        self.model_name = self.config.get('model', 'gemini-2.5-flash')
+        self.model_name = self.config.get('model', 'gemini-3.5-flash-lite')
         self.client = None
 
         if self.api_key and GEMINI_AVAILABLE:
@@ -49,9 +49,22 @@ class GeminiModel(BaseAIModel):
         return None
 
     def _initialize(self):
-        """Initialize Gemini client"""
+        """Initialize Gemini client.
+
+        The SDK retries 503s internally with long backoff (observed ~60s per
+        call), which stalls multi-section generation. Disable SDK retries so
+        our own model ring can rotate to a healthy model in seconds.
+        """
         try:
-            self.client = genai.Client(api_key=self.api_key)
+            try:
+                http_options = genai_types.HttpOptions(
+                    timeout=180_000,
+                    retry_options=genai_types.HttpRetryOptions(attempts=1),
+                )
+                self.client = genai.Client(api_key=self.api_key, http_options=http_options)
+            except (AttributeError, TypeError):
+                # Older google-genai without retry options
+                self.client = genai.Client(api_key=self.api_key)
             self.logger.info(f"Initialized Gemini client for model: {self.model_name}")
         except Exception as e:
             self.logger.error(f"Failed to initialize Gemini: {e}")
@@ -110,7 +123,9 @@ class GeminiModel(BaseAIModel):
                 )
                 # Only a model-level failure justifies trying the next
                 # candidate; auth/network errors fail immediately.
-                if code not in (400, 404, 429, 500, 503):
+                # 504 = the SDK deadline expired mid-generation; another
+                # model may still answer, so treat it as model-level.
+                if code not in (400, 404, 408, 429, 500, 503, 504):
                     break
 
         self.logger.error(f"Gemini generation failed: {last_error}")

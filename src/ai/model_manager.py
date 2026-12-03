@@ -84,13 +84,21 @@ class ModelManager:
         if preferred_model and preferred_model in self.models:
             return [(preferred_model, self.models[preferred_model])]
 
+        def usable(name: str, model) -> bool:
+            # Providers can self-report unavailability (e.g. OpenRouter after
+            # its daily free quota is exhausted) so we go straight to fallback.
+            check = getattr(model, 'is_available', None)
+            return check() if callable(check) else True
+
         priority = self.TASK_MODEL_PRIORITY.get(task_type, ['openrouter', 'gemini'])
         ordered = [
-            (name, self.models[name]) for name in priority if name in self.models
+            (name, self.models[name])
+            for name in priority
+            if name in self.models and usable(name, self.models[name])
         ]
         # Include any extra configured providers not mentioned in the priority list
         for name, model in self.models.items():
-            if name not in priority:
+            if name not in priority and usable(name, model):
                 ordered.append((name, model))
 
         if not ordered:

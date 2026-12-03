@@ -9,7 +9,7 @@ logger = setup_logger("scdo_api", log_file="logs/api.log")
 router = APIRouter(dependencies=[Depends(verify_api_key)])
 
 @router.post("/api/generate")
-async def generate_syllabus(request: GenerateRequest, comps=Depends(get_components)):
+def generate_syllabus(request: GenerateRequest, comps=Depends(get_components)):
     """Generate new syllabus from minimal inputs using AI"""
     if not comps.syllabus_generator:
         raise HTTPException(
