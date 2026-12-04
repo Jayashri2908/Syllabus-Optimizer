@@ -693,6 +693,7 @@ class SyllabusParser:
             'learning_outcomes': self._extract_learning_outcomes(course_text),
             'units': self._extract_units(course_text),
             'assessment_pattern': self._extract_assessment(course_text),
+            'textbooks': self._extract_textbooks(course_text),
             'references': self._extract_references(course_text),
             'co_po_mapping': self._extract_co_po_mapping(course_text),
             'raw_text': text,  # Keep original full text for reference
@@ -916,13 +917,13 @@ Focus on finding units and learning outcomes even if the text is messy."""
             # Standard L-T-P format
             r'(?:L-T-P|L T P|LTP)[:\s]*([\d]+)\s*[-:]\s*([\d]+)\s*[-:]\s*([\d]+)',
             r'(?:Credits?|Credit Hours?)[:\s]+([\d]+[-][\d]+[-][\d]+)',
-            r'([\d]+)\s*[-]\s*([\d]+)\s*[-]\s*([\d]+)\s*(?:Credits?|Hours?)?',
             # Table format: L  T  P  Total
             r'L\s+T\s+P\s+Total\s*\n?\s*([\d]+)\s+([\d]+)\s+([\d]+)',
-            # Credits as single number
-            r'(?:Credits?|Credit\s*Hours?)[:\s]+(\d+)\s*$',
+            # Credits as single number, either "Credits: 4" or "4 Credits"
+            r'(?:Credits?|Credit\s*Hours?)\s*[:\-]?\s*(\d+)',
+            r'(\d+)\s*(?:Credits?|Credit\s*Hours?)\b',
             # Pattern for "3:1:0" or "3 : 1 : 0"
-            r'(\d+)\s*:\s*(\d+)\s*:\s*(\d+)',
+            r'(?<![\d-])(\d+)\s*:\s*(\d+)\s*:\s*(\d+)(?![\d-])',
             # Teaching Hours format
             r'(?:Teaching\s*Hours?|Lecture\s*Hours?)[:\s]*(\d+)',
         ]
@@ -1011,7 +1012,8 @@ Focus on finding units and learning outcomes even if the text is messy."""
         # ---- 2. Flattened-table: "CO No. | 1 | 2 | 3 | Statement | first | second" ----
         if not outcomes:
             statement_match = re.search(
-                r'(?:Statement[s]?|Statements)\s*[:\-\n]\s*(.+?)(?=\n\s*Mapping|$)',
+                r'(?:Statement[s]?|Statements)\s*[:\-\n]\s*(.+?)'
+                r'(?=(?:\n|\s)*(?:Mapping|BTECH|B\.Tech|Vishwakarma|Unit\s*No)|$)',
                 co_text,
                 re.DOTALL | re.IGNORECASE,
             )
@@ -1025,6 +1027,10 @@ Focus on finding units and learning outcomes even if the text is messy."""
                         continue
                     # skip table headers / pure numbers
                     if re.match(r'^(CO\s*No|PO|PSO|BTL|\d+\s*$)', line, re.IGNORECASE):
+                        continue
+                    if re.match(r'^(BTECH|B\.Tech|Vishwakarma|Issue\s*\d|Pattern-|Dt\.)', line, re.IGNORECASE):
+                        continue
+                    if re.search(r'Affinity\s*Level|BTL\s*:|Bloom.?s\s*Taxonomy\s*Level', line, re.IGNORECASE):
                         continue
                     if re.match(r'^[\d\s,.\-]+$', line):
                         continue
@@ -1198,7 +1204,10 @@ Focus on finding units and learning outcomes even if the text is messy."""
                 hours = 0
 
             start = m.end()
-            nxt_heading = re.search(r'\bU\s*N\s*I\s*T\s*NO?\b', text[start:], re.IGNORECASE)
+            nxt_heading = re.search(
+                r'^[ \t]*U\s*N\s*I\s*T\s*NO?', text[start:],
+                re.IGNORECASE | re.MULTILINE,
+            )
             end = start + nxt_heading.start() if nxt_heading else len(text)
             sect_end = section_end_re.search(text, start)
             if sect_end and sect_end.start() < end:
@@ -1228,7 +1237,17 @@ Focus on finding units and learning outcomes even if the text is messy."""
 
                     # Look ahead ~600 chars for the title and hours
                     window_start = m.end()
-                    window_end = headings[i + 1].start() if i + 1 < len(headings) else min(len(text), window_start + 1200)
+                    # Stop at the next "UNIT NO" banner even when OCR garbles it
+                    # (e.g. "UNIT NO | /O & Device Management Hours9 | 5 AP"),
+                    # otherwise the last unit inherits the next unit's topics.
+                    next_boundary = re.search(
+                        r'^[ \t]*U\s*N\s*I\s*T\s*NO?', text[window_start:],
+                        re.IGNORECASE | re.MULTILINE,
+                    )
+                    if next_boundary:
+                        window_end = window_start + next_boundary.start()
+                    else:
+                        window_end = min(len(text), window_start + 1200)
                     window = text[window_start:window_end]
 
                     title = ""
@@ -1292,14 +1311,30 @@ Focus on finding units and learning outcomes even if the text is messy."""
                 continue
             if skip_prefixes.match(line):
                 continue
-            # Merge short fragment into previous topic (handles OCR line-breaks)
-            if (
-                topics
-                and len(line) < 50
-                and not line.endswith(('.', '!', '?', ':'))
-                and not re.match(r'^[A-Z\d]', line)
-            ):
-                topics[-1] = topics[-1] + " " + line
+            # Drop the leftover table header row from the unit banner, e.g.
+            # "_ | CPU Scheduling and Deadlock Hours 9 | 3 AP".
+            if re.match(r'^[_|]', line):
+                continue
+            if re.search(r'(?:hours?|hrs?|h0urs)\s*\.?\s*\d', line, re.IGNORECASE) and '|' in line:
+                continue
+            # Repair the OCR variant of "I/O" seen in scanned tables
+            line = re.sub(r'\b[1l]\s*/\s*O\b', 'I/O', line)
+            # Table pipes and CO/BTL column codes leaked into prose topics
+            line = re.sub(r'\s*\|\s*', ' ', line)
+            line = re.sub(r'\b\d{1,2}\s+(?:UN|AN|AP|EV|CR)\b', '', line)
+            line = re.sub(r'\s+', ' ', line).strip()
+            if len(line) <= 3:
+                continue
+            # Merge a wrapped line into the previous topic: the previous line
+            # did not end a sentence and this line does not start a new label.
+            prev = topics[-1] if topics else ""
+            starts_new_topic = bool(
+                re.match(r'^[A-Z][A-Za-z0-9 /&(),.\-]{2,45}:', line)
+                or re.match(r'^[-•*]\s', line)
+                or re.match(r'^\d+[\.\)]\s', line)
+            )
+            if topics and not prev.rstrip().endswith(('.', '!', '?')) and not starts_new_topic:
+                topics[-1] = prev + " " + line
                 continue
             topics.append(line)
             if len(topics) >= 12:
@@ -1321,74 +1356,92 @@ Focus on finding units and learning outcomes even if the text is messy."""
                 
         return assessment
         
-    def _extract_references(self, text: str) -> List[str]:
-        """Extract reference books and materials"""
+    def _slice_bib_section(self, text: str, start_pattern: str, end_pattern: str) -> str:
+        """Return the body of a bibliography section, stopping at the next heading."""
         import re
-        
-        # Find the references section
-        section_pattern = r'(?:Reference\s*Books?|References?|Text\s*Books?|Bibliography)[:\s]*(.+?)(?=\n\n[A-Z]|\nCourse\s*Outcome|\nMapping|\nUnit\s*No|\nAssessment|$)'
-        match = re.search(section_pattern, text, re.IGNORECASE | re.DOTALL)
-        
+        match = re.search(start_pattern, text, re.IGNORECASE | re.MULTILINE)
         if not match:
-            return []
-        
-        ref_text = match.group(1).strip()
-        references = []
-        
-        # Check if text has inline numbered items (1. ... 2. ... 3. ...)
-        inline_pattern = r'(\d+)\.\s+'
-        inline_matches = list(re.finditer(inline_pattern, ref_text))
-        
-        # Count how many inline number patterns we have
-        if len(inline_matches) >= 2:
-            # Multiple numbered items found - extract between them
-            for idx, match_item in enumerate(inline_matches):
-                start = match_item.end()
-                if idx + 1 < len(inline_matches):
-                    end = inline_matches[idx + 1].start()
-                else:
-                    end = len(ref_text)
-                
-                ref_clean = ref_text[start:end].strip()
-                ref_clean = re.sub(r'\s+', ' ', ref_clean)
-                if ref_clean and len(ref_clean) > 10:
-                    references.append(ref_clean)
-        
-        # If inline method found items, we're done
-        if references:
-            return references
-        
-        # Method 2: Try newline-separated numbered items (1. Book\n2. Book)
-        numbered_pattern = r'(?:^|\n)\s*(\d+)[.\)]\s*(.+?)(?=\n\s*\d+[.\)]|$)'
-        numbered_matches = re.findall(numbered_pattern, ref_text, re.DOTALL)
-        
-        if len(numbered_matches) >= 2:
-            for num, ref in numbered_matches:
-                ref_clean = ref.strip().replace('\n', ' ')
-                ref_clean = re.sub(r'\s+', ' ', ref_clean)
-                if ref_clean and len(ref_clean) > 10:
-                    references.append(ref_clean)
-        
-        if references:
-            return references
-        
-        # Method 3: Try bulleted items
-        bullet_pattern = r'[•\*]\s*(.+?)(?=[•\*]|\n|$)'
-        bullet_matches = re.findall(bullet_pattern, ref_text, re.DOTALL)
-        for ref in bullet_matches:
-            ref_clean = ref.strip().replace('\n', ' ')
-            ref_clean = re.sub(r'\s+', ' ', ref_clean)
-            if ref_clean and len(ref_clean) > 10:
-                references.append(ref_clean)
-        
-        if references:
-            return references
-        
-        # Method 4: Single reference - just return the whole text if it looks like a reference
-        if len(ref_text) > 20 and not re.match(r'^[\d\s,.-]+$', ref_text):
-            return [re.sub(r'\s+', ' ', ref_text.strip())]
-        
-        return references
+            return ""
+        rest = text[match.end():]
+        end = re.search(end_pattern, rest, re.IGNORECASE | re.MULTILINE)
+        return rest[:end.start()] if end else rest
+
+    @staticmethod
+    def _clean_bib_entry(entry: str) -> str:
+        import re
+        entry = re.sub(r'\s+', ' ', entry).strip(" |\"'“”‘’,")
+        # Drop OCR quote debris (Tesseract renders curly quotes as U+FFFD)
+        entry = re.sub(r'["“”\ufffd]', '', entry)
+        entry = re.sub(r"''(?=[,\s]|$)", '', entry)
+        entry = re.sub(r'\b[1lI]\s*/\s*O\b', 'I/O', entry)
+        entry = re.sub(r'(?<=\.)\s+\w{1,3}$', '', entry)
+
+        def _ordinal(m):
+            n = int(m.group(1))
+            if 10 <= n % 100 <= 20:
+                suffix = 'th'
+            else:
+                suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+            return f"{n}{suffix} Edition"
+
+        entry = re.sub(
+            r'\b(\d{1,2})\s*["\'′”�]*\s*\'?\s*(?:Edition|ed\.?)',
+            _ordinal, entry, flags=re.IGNORECASE,
+        )
+        return entry.strip()
+
+    def _parse_bib_entries(self, section: str) -> List[str]:
+        """Parse a numbered bibliography list, rejoining OCR-wrapped lines."""
+        import re
+        entries: List[str] = []
+        current = None
+
+        for raw in section.splitlines():
+            line = raw.strip().strip('|').strip()
+            if not line:
+                continue
+            numbered = re.match(r'^(\d{1,2})\s*[\.\)\|\]]\s*(.+)$', line)
+            if numbered:
+                if current:
+                    entries.append(current)
+                current = numbered.group(2).strip()
+                continue
+            if current is None:
+                continue
+            # OCR sometimes drops the number (e.g. "3 |"); start a fresh entry
+            # when the line clearly begins a new citation.
+            if re.match(r'^["“\'‘]', line) and re.search(
+                r'ISBN|Edition|Press|Publications', current, re.IGNORECASE
+            ):
+                entries.append(current)
+                current = line
+            else:
+                current += " " + line
+
+        if current:
+            entries.append(current)
+
+        cleaned = [self._clean_bib_entry(e) for e in entries]
+        return [e for e in cleaned if len(e) > 10]
+
+    def _extract_textbooks(self, text: str) -> List[str]:
+        """Extract the Textbooks block (kept separate from References)."""
+        section = self._slice_bib_section(
+            text,
+            r'^\s*Text\s*Books?\s*:?\s*$',
+            r'^\s*(?:Reference\s*Books?|References?|Bibliography|Assessment|'
+            r'Course\s*Outcomes?|Unit\s*No|BTECH|B\.Tech|Vishwakarma)',
+        )
+        return self._parse_bib_entries(section)
+
+    def _extract_references(self, text: str) -> List[str]:
+        """Extract reference books and materials (excluding the Textbooks block)."""
+        section = self._slice_bib_section(
+            text,
+            r'^\s*(?:Reference\s*Books?(?:\s*/\s*[^\n]*)?|References?|Bibliography)\s*:?\s*$',
+            r'^\s*(?:Assessment|Course\s*Outcomes?|Unit\s*No|BTECH|B\.Tech|Vishwakarma)',
+        )
+        return self._parse_bib_entries(section)
         
     def _extract_co_po_mapping(self, text: str) -> Dict[str, Dict[str, int]]:
         """Extract CO-PO mapping matrix"""
