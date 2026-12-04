@@ -286,12 +286,19 @@ export interface AnalyzeResponse {
   analysis: AnalysisResult;
 }
 
+export interface OptimizationChange {
+  aspect?: string;
+  original?: string;
+  optimized?: string;
+  impact?: string;
+}
+
 export interface OptimizeResponse {
   success: boolean;
   original_syllabus: SyllabusData;
   optimized_syllabus: SyllabusData;
   optimization: {
-    changes_summary: string[];
+    changes_summary: Array<string | OptimizationChange>;
     bloom_distribution: Record<string, number>;
     rationale: string;
     industry_relevance_score: number;

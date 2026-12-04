@@ -10,7 +10,7 @@ logger = setup_logger("scdo_api", log_file="logs/api.log")
 router = APIRouter(dependencies=[Depends(verify_api_key)])
 
 @router.post("/api/analyze")
-async def analyze_syllabus(syllabus_data: Dict[str, Any], comps=Depends(get_components)):
+def analyze_syllabus(syllabus_data: Dict[str, Any], comps=Depends(get_components)):
     """Analyze syllabus for gaps and issues"""
     if not comps.gap_analyzer:
         raise HTTPException(status_code=503, detail="Gap Analyzer service unavailable")
@@ -45,7 +45,7 @@ async def analyze_syllabus(syllabus_data: Dict[str, Any], comps=Depends(get_comp
 
 
 @router.post("/api/optimize")
-async def optimize_syllabus(request: OptimizeRequest, comps=Depends(get_components)):
+def optimize_syllabus(request: OptimizeRequest, comps=Depends(get_components)):
     """Perform a complete optimization of the syllabus"""
     try:
         original_syllabus = request.syllabus_data

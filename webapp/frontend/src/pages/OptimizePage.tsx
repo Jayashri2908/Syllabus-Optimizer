@@ -138,6 +138,8 @@ const OptimizePage: React.FC = () => {
     original.course_code !== optimizedSyllabus.course_code
   );
   const hasResult = Boolean(original && optimizedSyllabus && !isStaleResult);
+  const rawIndustryScore = Number(optimization?.industry_relevance_score);
+  const industryScore = Number.isFinite(rawIndustryScore) ? rawIndustryScore : 0;
 
   const applyResult = (optRes: OptimizeResponse, source: SyllabusData): void => {
     setOriginalUpload(source);
@@ -360,22 +362,40 @@ const OptimizePage: React.FC = () => {
                       <h3><Sparkles size={18} className="text-indigo" /> What changed</h3>
                       <span
                         className={`opt-score-badge ${
-                          optimization.industry_relevance_score >= 70
-                            ? 'high'
-                            : optimization.industry_relevance_score >= 40
-                              ? 'mid'
-                              : 'low'
+                          industryScore >= 70 ? 'high' : industryScore >= 40 ? 'mid' : 'low'
                         }`}
                       >
                         <TrendingUp size={14} />
-                        {optimization.industry_relevance_score}/100 industry relevance
+                        {industryScore}/100 industry relevance
                       </span>
                     </div>
                     {optimization.changes_summary?.length > 0 && (
                       <ul className="opt-changes-list">
-                        {optimization.changes_summary.map((change, i) => (
-                          <li key={i}>{change}</li>
-                        ))}
+                        {optimization.changes_summary.map((change, i) =>
+                          typeof change === 'string' ? (
+                            <li key={i}>{change}</li>
+                          ) : (
+                            <li key={i} className="opt-change-item">
+                              {change.aspect && (
+                                <strong className="opt-change-aspect">{change.aspect}</strong>
+                              )}
+                              {(change.original || change.optimized) && (
+                                <span className="opt-change-flow">
+                                  {change.original && (
+                                    <span className="opt-change-original">{change.original}</span>
+                                  )}
+                                  {change.original && change.optimized && <ArrowRight size={12} />}
+                                  {change.optimized && (
+                                    <span className="opt-change-optimized">{change.optimized}</span>
+                                  )}
+                                </span>
+                              )}
+                              {change.impact && (
+                                <span className="opt-change-impact">{change.impact}</span>
+                              )}
+                            </li>
+                          )
+                        )}
                       </ul>
                     )}
                     {optimization.rationale && (
