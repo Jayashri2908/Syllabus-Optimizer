@@ -1164,6 +1164,55 @@ Focus on finding units and learning outcomes even if the text is messy."""
                 })
             break  # use the first pattern that yielded matches
 
+        # ---------- OCR rows with the unit number in a trailing column ----------
+        # Some university templates print "UNIT NO | <Title> Hours 9 | 5 AP":
+        # the leading number is lost by OCR and the unit number survives only
+        # in the CO/BTL column. Without this pass that row is silently dropped
+        # (e.g. Unit 5 of a 5-unit syllabus), and the optimizer then appears to
+        # "add" a unit. We only accept rows that carry a trailing number,
+        # which keeps this from duplicating the leading-number patterns above.
+        loose_row_re = re.compile(
+            r'\bU\s*N\s*I\s*T\s*NO?\.?\s*\|?\s*(?!\d)'
+            r'([^\n|]{3,90}?)\s+H(?:ou)?rs?\.?\s*(\d{1,2})'
+            r'\s*\|\s*(\d{1,2})\b',
+            re.IGNORECASE,
+        )
+        existing_numbers = {str(u.get('unit_number')) for u in units}
+        existing_titles = {
+            re.sub(r'\s+', ' ', str(u.get('title') or '')).strip().lower()
+            for u in units
+        }
+        for m in loose_row_re.finditer(text):
+            title = re.sub(r'\s+', ' ', m.group(1)).strip().strip('|').strip()
+            # Repair the classic "I/O" OCR loss ("/O", "1/O", "l/O")
+            title = re.sub(r'^(?:[1l]\s*/\s*O|/\s*O)\b', 'I/O', title)
+            title = title.rstrip(',;.')
+            if len(title) < 3 or title.lower() in existing_titles:
+                continue
+            unit_num = int(m.group(3))
+            if str(unit_num) in existing_numbers:
+                continue
+            try:
+                hours = int(m.group(2))
+            except (TypeError, ValueError):
+                hours = 0
+
+            start = m.end()
+            nxt_heading = re.search(r'\bU\s*N\s*I\s*T\s*NO?\b', text[start:], re.IGNORECASE)
+            end = start + nxt_heading.start() if nxt_heading else len(text)
+            sect_end = section_end_re.search(text, start)
+            if sect_end and sect_end.start() < end:
+                end = sect_end.start()
+
+            units.append({
+                "unit_number": unit_num,
+                "title": title,
+                "topics": self._collect_unit_topics(text[start:end]),
+                "hours": hours,
+            })
+            existing_numbers.add(str(unit_num))
+            existing_titles.add(title.lower())
+
         # ---------- Fallback: scan for heading boundaries and pair nearby fields --
         if not found_any:
             # Find any "Unit No" or "Unit" header line and pair later content
@@ -1208,6 +1257,14 @@ Focus on finding units and learning outcomes even if the text is messy."""
                         "hours": hours,
                     })
 
+        if units:
+            def _unit_sort_key(u: Dict[str, Any]):
+                value = u.get('unit_number')
+                try:
+                    return (0, int(value))
+                except (TypeError, ValueError):
+                    return (1, 99)
+            units.sort(key=_unit_sort_key)
         return units
 
     @staticmethod
