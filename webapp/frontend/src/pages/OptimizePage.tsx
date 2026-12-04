@@ -61,13 +61,30 @@ const DiffUnit: React.FC<{
   // Topics arrive as plain strings or rich UnitTopic objects depending on the
   // generator; compare labels rather than object identity so unchanged topics
   // are not marked as added/removed just because the objects were rebuilt.
-  const topicLabel = (t: string | UnitTopic) => (typeof t === 'string' ? t : t.topic).trim();
-  const origLabels = new Set(origTopics.map(topicLabel));
-  const optLabels = new Set(optTopics.map(topicLabel));
-  const addedLabels = new Set(optTopics.map(topicLabel).filter(label => !origLabels.has(label)));
+  // The optimizer occasionally returns objects with a different label key, so
+  // fall back across the known shapes instead of assuming `topic` exists.
+  const topicLabel = (t: UnitTopic | string | null | undefined): string => {
+    if (typeof t === 'string') return t.trim();
+    if (!t || typeof t !== 'object') return '';
+    const candidate =
+      t.topic ??
+      (t as { title?: string }).title ??
+      (t as { name?: string }).name ??
+      (t as { description?: string }).description ??
+      '';
+    return typeof candidate === 'string' ? candidate.trim() : '';
+  };
+  const origLabels = new Set(origTopics.map(topicLabel).filter(Boolean));
+  const optLabels = new Set(optTopics.map(topicLabel).filter(Boolean));
+  const addedLabels = new Set(
+    optTopics.map(topicLabel).filter(label => label && !origLabels.has(label))
+  );
   const removedTopics = origTopics.filter(t => !optLabels.has(topicLabel(t)));
   const hasChanges = addedLabels.size > 0 || removedTopics.length > 0 ||
     (original?.title !== optimized?.title);
+
+  const optChips = optTopics.map(topicLabel).filter(Boolean);
+  const removedChips = removedTopics.map(topicLabel).filter(Boolean);
 
   return (
     <div className={`diff-unit ${hasChanges ? 'has-changes' : ''}`}>
@@ -99,17 +116,14 @@ const DiffUnit: React.FC<{
               </div>
             )}
             <div className="topics-diff">
-              {optTopics.map((topic, i) => {
-                const isAdded = addedLabels.has(topicLabel(topic));
-                return (
-                  <span key={i} className={`topic-chip ${isAdded ? 'topic-added' : 'topic-kept'}`}>
-                    {isAdded && <Zap size={10} />}{topicLabel(topic)}
-                  </span>
-                );
-              })}
-              {removedTopics.map((topic, i) => (
+              {optChips.map((label, i) => (
+                <span key={i} className={`topic-chip ${addedLabels.has(label) ? 'topic-added' : 'topic-kept'}`}>
+                  {addedLabels.has(label) && <Zap size={10} />}{label}
+                </span>
+              ))}
+              {removedChips.map((label, i) => (
                 <span key={`rm-${i}`} className="topic-chip topic-removed">
-                  {topicLabel(topic)}
+                  {label}
                 </span>
               ))}
             </div>
