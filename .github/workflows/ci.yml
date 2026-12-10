@@ -104,6 +104,9 @@ jobs:
         with:
           context: .
           push: false
+          # Load into the local daemon so Trivy can scan the image by tag;
+          # buildx otherwise leaves it only in the build cache.
+          load: true
           tags: scdo:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -111,6 +114,17 @@ jobs:
       - name: Scan Docker image for vulnerabilities
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: scdo:latest
+          image-ref: 'scdo:latest'
           format: 'sarif'
           output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+          # Report, don't gate: base-image CVEs with no fix available would
+          # block every build otherwise.
+          exit-code: '0'
+
+      - name: Upload vulnerability report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-results
+          path: trivy-results.sarif
