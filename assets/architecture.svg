@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="archTitle">
+  <title id="archTitle">SCDO layered architecture — presentation, API, domain and infrastructure</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#4338CA" fill-opacity="0.55"/>
+    </marker>
+    <style>
+      .ui{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,'SF Mono','Cascadia Code',Consolas,monospace}
+      .sweep{animation:sweep 8s cubic-bezier(.5,0,.5,1) infinite}
+      .band{animation:bw 8s ease-in-out infinite;opacity:0.9}
+      .b1{animation-delay:0s}.b2{animation-delay:2s}.b3{animation-delay:4s}.b4{animation-delay:6s}
+      @keyframes sweep{0%{transform:translateY(0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateY(516px);opacity:0}}
+      @keyframes bw{0%,20%,100%{stroke-opacity:0.10}10%{stroke-opacity:0.38}}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important}.sweep{opacity:0}}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" fill="#FAF7F0"/>
+
+  <!-- band 01 -->
+  <rect x="20" y="44" width="1030" height="118" rx="16" fill="#FFFFFF" stroke="rgba(26,26,46,0.10)" class="band b1"/>
+  <rect x="20" y="44" width="5" height="118" rx="2.5" fill="#4338CA"/>
+  <text x="1040" y="70" class="mono" font-size="11" fill="#4338CA" fill-opacity="0.55" text-anchor="end">01</text>
+  <text x="44" y="72" class="mono" font-size="10.5" letter-spacing="1.8" fill="#4338CA" fill-opacity="0.85">PRESENTATION</text>
+  <text x="44" y="98" class="ui" font-size="16" font-weight="700" fill="#1A1A2E">React 19 + TypeScript + Vite</text>
+  <g class="mono" font-size="10.5">
+    <rect x="44" y="114" width="93" height="26" rx="13" fill="#4338CA" fill-opacity="0.07" stroke="#4338CA" stroke-opacity="0.22"/>
+    <text x="90.5" y="130.5" fill="#1A1A2E" text-anchor="middle">AnalyzePage</text>
+    <rect x="147" y="114" width="99" height="26" rx="13" fill="#4338CA" fill-opacity="0.07" stroke="#4338CA" stroke-opacity="0.22"/>
+    <text x="196.5" y="130.5" fill="#1A1A2E" text-anchor="middle">OptimizePage</text>
+    <rect x="256" y="114" width="99" height="26" rx="13" fill="#4338CA" fill-opacity="0.07" stroke="#4338CA" stroke-opacity="0.22"/>
+    <text x="305.5" y="130.5" fill="#1A1A2E" text-anchor="middle">GeneratePage</text>
+    <rect x="365" y="114" width="119" height="26" rx="13" fill="#4338CA" fill-opacity="0.07" stroke="#4338CA" stroke-opacity="0.22"/>
+    <text x="424.5" y="130.5" fill="#1A1A2E" text-anchor="middle">MapOutcomesPage</text>
+  </g>
+
+  <line x1="535" y1="164" x2="535" y2="188" stroke="#4338CA" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- band 02 -->
+  <rect x="20" y="190" width="1030" height="118" rx="16" fill="#FFFFFF" stroke="rgba(26,26,46,0.10)" class="band b2"/>
+  <rect x="20" y="190" width="5" height="118" rx="2.5" fill="#6366F1"/>
+  <text x="1040" y="216" class="mono" font-size="11" fill="#6366F1" fill-opacity="0.6" text-anchor="end">02</text>
+  <text x="44" y="218" class="mono" font-size="10.5" letter-spacing="1.8" fill="#6366F1">API LAYER</text>
+  <text x="44" y="244" class="ui" font-size="16" font-weight="700" fill="#1A1A2E">FastAPI · 17 routes · API-key auth</text>
+  <g class="mono" font-size="10.5" fill="#1A1A2E">
+    <rect x="44" y="260" width="60" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="74" y="276.5" text-anchor="middle">Upload</text>
+    <rect x="114" y="260" width="66" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="147" y="276.5" text-anchor="middle">Analyze</text>
+    <rect x="190" y="260" width="73" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="226.5" y="276.5" text-anchor="middle">Optimize</text>
+    <rect x="273" y="260" width="73" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="309.5" y="276.5" text-anchor="middle">Generate</text>
+    <rect x="356" y="260" width="40" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="376" y="276.5" text-anchor="middle">Map</text>
+    <rect x="406" y="260" width="60" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="436" y="276.5" text-anchor="middle">Export</text>
+    <rect x="476" y="260" width="60" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="506" y="276.5" text-anchor="middle">Health</text>
+    <rect x="546" y="260" width="66" height="26" rx="13" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-opacity="0.25"/>
+    <text x="579" y="276.5" text-anchor="middle">Metrics</text>
+  </g>
+
+  <line x1="535" y1="310" x2="535" y2="334" stroke="#4338CA" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- band 03 -->
+  <rect x="20" y="336" width="1030" height="132" rx="16" fill="#FFFFFF" stroke="rgba(26,26,46,0.10)" class="band b3"/>
+  <rect x="20" y="336" width="5" height="132" rx="2.5" fill="#059669"/>
+  <text x="1040" y="362" class="mono" font-size="11" fill="#059669" fill-opacity="0.6" text-anchor="end">03</text>
+  <text x="44" y="364" class="mono" font-size="10.5" letter-spacing="1.8" fill="#059669">DOMAIN LAYER</text>
+  <text x="44" y="390" class="ui" font-size="16" font-weight="700" fill="#1A1A2E">Pure-Python modules, independently testable</text>
+
+  <g>
+    <rect x="44" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="122" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Analysis</text>
+    <text x="122" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">parser · gaps · RAG</text>
+  </g>
+  <g>
+    <rect x="210" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="288" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Optimization</text>
+    <text x="288" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">bloom · SMART · refs</text>
+  </g>
+  <g>
+    <rect x="376" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="454" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Generation</text>
+    <text x="454" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">chained · rubrics</text>
+  </g>
+  <g>
+    <rect x="542" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="620" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Mapping</text>
+    <text x="620" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">CO→PO correlation</text>
+  </g>
+  <g>
+    <rect x="708" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="786" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Validation</text>
+    <text x="786" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">NBA · NAAC · NEP</text>
+  </g>
+  <g>
+    <rect x="874" y="404" width="156" height="46" rx="10" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-opacity="0.22"/>
+    <text x="952" y="423" class="ui" font-size="12" font-weight="600" fill="#1A1A2E" text-anchor="middle">Export</text>
+    <text x="952" y="440" class="mono" font-size="9.5" fill="#5C5446" text-anchor="middle">PDF · XLSX · TeX</text>
+  </g>
+
+  <line x1="535" y1="470" x2="535" y2="494" stroke="#4338CA" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- band 04 -->
+  <rect x="20" y="496" width="1030" height="110" rx="16" fill="#FFFFFF" stroke="rgba(26,26,46,0.10)" class="band b4"/>
+  <rect x="20" y="496" width="5" height="110" rx="2.5" fill="#D97706"/>
+  <text x="1040" y="522" class="mono" font-size="11" fill="#D97706" fill-opacity="0.65" text-anchor="end">04</text>
+  <text x="1040" y="548" class="ui" font-size="11" fill="#5C5446" fill-opacity="0.75" text-anchor="end">diskcache · logs · metrics · retries</text>
+  <text x="44" y="524" class="mono" font-size="10.5" letter-spacing="1.8" fill="#D97706">INFRASTRUCTURE</text>
+  <text x="44" y="550" class="ui" font-size="16" font-weight="700" fill="#1A1A2E">Free-tier AI first, graceful degradation everywhere</text>
+  <g class="mono" font-size="10.5" fill="#1A1A2E">
+    <rect x="44" y="566" width="152" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="120" y="582.5" text-anchor="middle">OpenRouter (primary)</text>
+    <rect x="206" y="566" width="132" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="272" y="582.5" text-anchor="middle">Gemini (fallback)</text>
+    <rect x="348" y="566" width="112" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="404" y="582.5" text-anchor="middle">ChromaDB (RAG)</text>
+    <rect x="470" y="566" width="86" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="513" y="582.5" text-anchor="middle">SQLite store</text>
+    <rect x="566" y="566" width="53" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="592.5" y="582.5" text-anchor="middle">Cache</text>
+    <rect x="629" y="566" width="106" height="26" rx="13" fill="#D97706" fill-opacity="0.09" stroke="#D97706" stroke-opacity="0.28"/>
+    <text x="682" y="582.5" text-anchor="middle">Local Storage</text>
+  </g>
+
+  <rect x="20" y="44" width="1030" height="34" rx="8" fill="#4338CA" fill-opacity="0.05" class="sweep"/>
+  <text x="1040" y="98" class="ui" font-size="11" fill="#5C5446" fill-opacity="0.75" text-anchor="end">React Router 7 · Context API · Vite 8</text>
+  <text x="1040" y="244" class="ui" font-size="11" fill="#5C5446" fill-opacity="0.75" text-anchor="end">Pydantic v2 · CORS · rate limiting</text>
+  <text x="1040" y="390" class="ui" font-size="11" fill="#5C5446" fill-opacity="0.75" text-anchor="end">70 Python modules · 11 test suites</text>
+</svg>

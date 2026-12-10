@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="heroTitle">
+  <title id="heroTitle">SCDO — Syllabus and Curriculum Design Optimizer</title>
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="55%" stop-color="#F7F3EA"/>
+      <stop offset="100%" stop-color="#F1EADC"/>
+    </linearGradient>
+    <radialGradient id="hglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hchip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <style>
+      .ui{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,'SF Mono','Cascadia Code',Consolas,monospace}
+      .flow{stroke-dasharray:5 7;animation:flow 1.6s linear infinite}
+      .hl{animation:pulse 6s ease-in-out infinite;opacity:0}
+      .n1{animation-delay:0s}.n2{animation-delay:1.2s}.n3{animation-delay:2.4s}
+      .n4{animation-delay:3.6s}.n5{animation-delay:4.8s}
+      @keyframes flow{to{stroke-dashoffset:-48}}
+      @keyframes pulse{0%,72%,100%{opacity:0}8%,40%{opacity:1}}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important}.hl{opacity:0}}
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="398" rx="26" fill="url(#hbg)" stroke="rgba(26,26,46,0.10)"/>
+
+  <!-- left: identity -->
+  <rect x="64" y="52" width="118" height="28" rx="14" fill="#4338CA" fill-opacity="0.10" stroke="#4338CA" stroke-opacity="0.25"/>
+  <circle cx="80" cy="66" r="3" fill="url(#hchip)"/>
+  <text x="92" y="70.5" class="mono" font-size="10.5" letter-spacing="1.4" fill="#4338CA">SCDO · v1.0</text>
+
+  <text x="64" y="140" class="ui" font-size="50" font-weight="700" fill="#1A1A2E" letter-spacing="-1.4">Syllabus &amp; Curriculum</text>
+  <text x="64" y="196" class="ui" font-size="50" font-weight="700" fill="#4338CA" letter-spacing="-1.4">Design Optimizer</text>
+
+  <text x="64" y="244" class="ui" font-size="17" fill="#5C5446">AI-powered analysis, gap detection, optimization and</text>
+  <text x="64" y="270" class="ui" font-size="17" fill="#5C5446">generation for outcome-based education.</text>
+
+  <g class="mono" font-size="11" fill="#1A1A2E" fill-opacity="0.75">
+    <rect x="64" y="298" width="58" height="30" rx="15" fill="#FFFFFF" stroke="rgba(26,26,46,0.12)"/>
+    <text x="93" y="317" text-anchor="middle">NBA</text>
+    <rect x="130" y="298" width="68" height="30" rx="15" fill="#FFFFFF" stroke="rgba(26,26,46,0.12)"/>
+    <text x="164" y="317" text-anchor="middle">NAAC</text>
+    <rect x="206" y="298" width="92" height="30" rx="15" fill="#FFFFFF" stroke="rgba(26,26,46,0.12)"/>
+    <text x="252" y="317" text-anchor="middle">NEP 2020</text>
+    <rect x="306" y="298" width="64" height="30" rx="15" fill="#FFFFFF" stroke="rgba(26,26,46,0.12)"/>
+    <text x="338" y="317" text-anchor="middle">ABET</text>
+  </g>
+
+  <!-- right: pipeline panel -->
+  <rect x="696" y="48" width="452" height="304" rx="22" fill="#FFFFFF" stroke="rgba(26,26,46,0.09)"/>
+  <ellipse cx="922" cy="200" rx="210" ry="130" fill="url(#hglow)"/>
+
+  <line x1="722" y1="182" x2="1122" y2="182" stroke="#6366F1" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" class="flow"/>
+
+  <!-- nodes -->
+  <g>
+    <rect x="724" y="156" width="52" height="52" rx="15" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+    <rect x="724" y="156" width="52" height="52" rx="15" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-opacity="0.6" stroke-width="1.4" class="hl n1"/>
+    <g stroke="#4338CA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <rect x="742" y="170" width="16" height="20" rx="2"/>
+      <path d="M746 176h8M746 181h8"/>
+    </g>
+    <text x="750" y="230" class="ui" font-size="11" fill="#5C5446" text-anchor="middle">Upload</text>
+  </g>
+
+  <g>
+    <rect x="814" y="142" width="52" height="52" rx="15" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+    <rect x="814" y="142" width="52" height="52" rx="15" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-opacity="0.6" stroke-width="1.4" class="hl n2"/>
+    <g stroke="#4338CA" stroke-width="1.7" stroke-linecap="round" fill="none">
+      <path d="M826 166l6 6-6 6M836 178h8"/>
+      <path d="M846 152l-6 20"/>
+    </g>
+    <text x="840" y="216" class="ui" font-size="11" fill="#5C5446" text-anchor="middle">Parse</text>
+  </g>
+
+  <g>
+    <rect x="904" y="132" width="52" height="52" rx="15" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+    <rect x="904" y="132" width="52" height="52" rx="15" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-opacity="0.6" stroke-width="1.4" class="hl n3"/>
+    <g stroke="#4338CA" stroke-width="1.7" stroke-linecap="round" fill="none">
+      <circle cx="927" cy="155" r="7"/>
+      <path d="M932 160l5 5"/>
+    </g>
+    <text x="930" y="206" class="ui" font-size="11" fill="#5C5446" text-anchor="middle">Analyze</text>
+  </g>
+
+  <g>
+    <rect x="994" y="142" width="52" height="52" rx="15" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+    <rect x="994" y="142" width="52" height="52" rx="15" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-opacity="0.6" stroke-width="1.4" class="hl n4"/>
+    <g stroke="#4338CA" stroke-width="1.7" stroke-linejoin="round" fill="none">
+      <path d="M1020 151l2.6 6.4L1029 160l-6.4 2.6L1020 169l-2.6-6.4L1011 160l6.4-2.6z"/>
+    </g>
+    <text x="1020" y="216" class="ui" font-size="11" fill="#5C5446" text-anchor="middle">Optimize</text>
+  </g>
+
+  <g>
+    <rect x="1084" y="156" width="52" height="52" rx="15" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+    <rect x="1084" y="156" width="52" height="52" rx="15" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-opacity="0.6" stroke-width="1.4" class="hl n5"/>
+    <g stroke="#4338CA" stroke-width="1.7" stroke-linejoin="round" fill="none">
+      <path d="M1097 176h14v-14"/>
+      <path d="M1097 176l14-14M1111 170v-8h-8"/>
+      <path d="M1094 184h32" stroke-opacity="0.35"/>
+    </g>
+    <text x="1110" y="230" class="ui" font-size="11" fill="#5C5446" text-anchor="middle">Export</text>
+  </g>
+
+  <text x="922" y="316" class="ui" font-size="11.5" fill="#5C5446" fill-opacity="0.85" text-anchor="middle" font-style="italic">PDF · DOCX · TXT   →   structured, standards-aligned syllabus</text>
+</svg>

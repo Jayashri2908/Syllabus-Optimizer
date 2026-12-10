@@ -1,312 +1,358 @@
-# SCDO — Syllabus & Curriculum Design Optimizer
-
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12+-blue.svg" alt="Python"/>
-  <img src="https://img.shields.io/badge/FastAPI-0.104+-green.svg" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/React-18+-61DAFB.svg" alt="React"/>
-  <img src="https://img.shields.io/badge/TypeScript-5+-3178C6.svg" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/AI-OpenRouter%20%2B%20Gemini-purple.svg" alt="AI"/>
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"/>
+  <img src="assets/hero.svg" width="100%" alt="SCDO — Syllabus and Curriculum Design Optimizer"/>
 </p>
 
 <p align="center">
-  <strong>AI-powered syllabus analysis, optimization, and generation</strong><br/>
-  Using OpenRouter (Nvidia Nemotron) and Google Gemini — both free.
+  <a href="https://github.com/Jayashri2908/Syllabus-Optimizer/actions/workflows/ci.yml"><img src="https://github.com/Jayashri2908/Syllabus-Optimizer/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12"/>
+  <img src="https://img.shields.io/badge/FastAPI-0.104+-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0b1020" alt="React 19"/>
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/AI-OpenRouter%20%2B%20Gemini-6366F1" alt="AI providers"/>
+  <img src="https://img.shields.io/badge/License-MIT-EAB308" alt="MIT License"/>
 </p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#workflow">Workflow</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#api">API</a> ·
+  <a href="#outcome-mapping">Outcome mapping</a> ·
+  <a href="#accreditation-standards">Standards</a> ·
+  <a href="#tech-stack">Stack</a> ·
+  <a href="#development">Development</a>
+</p>
+
+> An engineering-grade toolkit for outcome-based education: parse a syllabus, find what is missing, rewrite it against accreditation standards, map every course outcome to programme outcomes, and export documents your committee will actually accept.
 
 ---
 
-## ✨ Features
+## Features
 
 <p align="center">
-<svg width="720" height="120" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#6366f1"/>
-      <stop offset="100%" style="stop-color:#8b5cf6"/>
-    </linearGradient>
-  </defs>
-  <rect x="10" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="60" y="55" text-anchor="middle" font-size="24">📄</text>
-  <text x="60" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">Analyze</text>
-  <rect x="130" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="180" y="55" text-anchor="middle" font-size="24">🔍</text>
-  <text x="180" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">Gap Analysis</text>
-  <rect x="250" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="300" y="55" text-anchor="middle" font-size="24">✨</text>
-  <text x="300" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">Optimize</text>
-  <rect x="370" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="420" y="55" text-anchor="middle" font-size="24">🤖</text>
-  <text x="420" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">Generate</text>
-  <rect x="490" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="540" y="55" text-anchor="middle" font-size="24">🗺️</text>
-  <text x="540" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">CO-PO Map</text>
-  <rect x="610" y="10" width="100" height="100" rx="12" fill="url(#g1)" opacity="0.15"/>
-  <text x="660" y="55" text-anchor="middle" font-size="24">📦</text>
-  <text x="660" y="80" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="bold">Export</text>
-</svg>
+  <img src="assets/feature-grid.svg" width="100%" alt="Six SCDO capabilities: syllabus analysis, gap analysis, AI optimization, syllabus generation, CO-PO mapping and multi-format export"/>
 </p>
 
-| Feature | Description |
-|---------|-------------|
-| 📄 **Syllabus Analysis** | Parse PDF/DOCX/TXT syllabi into structured data |
-| 🔍 **Gap Analysis** | Bloom's taxonomy, CO-PO mapping, assessment gaps |
-| ✨ **Content Optimization** | AI-powered suggestions for improvement |
-| 🤖 **Syllabus Generation** | Complete syllabi from minimal inputs |
-| 🗺️ **CO-PO Mapping** | LLM semantic mapping with rule-based fallback |
-| 📦 **Multi-format Export** | PDF, Excel, LaTeX, Word, JSON |
+| Capability | What it does | Where it lives |
+|---|---|---|
+| **Analysis** | PDF/DOCX/TXT → structured units, outcomes, assessments, lesson plans | `src/analysis/` |
+| **Gap detection** | Bloom's coverage, unmapped COs, redundant topics, thin assessment load | `src/analysis/gap_analyzer.py` |
+| **Optimization** | Cited rewrites of outcomes and units, SMART objectives, reference suggestions | `src/optimization/` |
+| **Generation** | Full syllabus from a title, domain and keyword list, with consistent chaining | `src/generation/` |
+| **Mapping** | CO→PO→PSO correlation with LLM semantics and a deterministic fallback | `src/mapping/` |
+| **Export** | PDF (ReportLab), Excel (openpyxl), LaTeX, Word, JSON | `src/export/` |
+| **Standards** | NBA, NAAC, NEP 2020 and ABET rule sets as YAML, not hard-coded strings | `configs/`, `src/validation/` |
+
+> Every AI call is routed through a single model manager with retries, a circuit breaker and a free-tier fallback chain — the app keeps working when a provider goes down.
 
 ---
 
-## 🏗️ Architecture
+## Workflow
 
 <p align="center">
-<svg width="700" height="340" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="layer" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:0.1"/>
-      <stop offset="100%" style="stop-color:#6366f1;stop-opacity:0.05"/>
-    </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366f1"/>
-    </marker>
-  </defs>
-
-  <!-- Frontend -->
-  <rect x="50" y="10" width="600" height="60" rx="8" fill="url(#layer)" stroke="#6366f1" stroke-width="1.5"/>
-  <text x="350" y="35" text-anchor="middle" font-size="13" fill="#6366f1" font-weight="bold">Frontend — React + TypeScript + Vite</text>
-  <text x="350" y="55" text-anchor="middle" font-size="11" fill="#64748b">AnalyzePage · OptimizePage · GeneratePage · MapOutcomesPage</text>
-
-  <!-- Arrow -->
-  <line x1="350" y1="70" x2="350" y2="95" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- API Layer -->
-  <rect x="50" y="100" width="600" height="60" rx="8" fill="url(#layer)" stroke="#8b5cf6" stroke-width="1.5"/>
-  <text x="350" y="125" text-anchor="middle" font-size="13" fill="#8b5cf6" font-weight="bold">API Layer — FastAPI</text>
-  <text x="350" y="145" text-anchor="middle" font-size="11" fill="#64748b">Upload · Analyze · Optimize · Generate · Map · Export · Health · Metrics</text>
-
-  <!-- Arrow -->
-  <line x1="350" y1="160" x2="350" y2="185" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Business Logic -->
-  <rect x="50" y="190" width="600" height="60" rx="8" fill="url(#layer)" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="350" y="215" text-anchor="middle" font-size="13" fill="#0ea5e9" font-weight="bold">Business Logic</text>
-  <text x="350" y="235" text-anchor="middle" font-size="11" fill="#64748b">Analysis · Optimization · Generation · Mapping · Validation</text>
-
-  <!-- Arrow -->
-  <line x1="350" y1="250" x2="350" y2="275" stroke="#0ea5e9" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Integration -->
-  <rect x="50" y="280" width="600" height="60" rx="8" fill="url(#layer)" stroke="#10b981" stroke-width="1.5"/>
-  <text x="350" y="305" text-anchor="middle" font-size="13" fill="#10b981" font-weight="bold">Integration Layer</text>
-  <text x="350" y="325" text-anchor="middle" font-size="11" fill="#64748b">OpenRouter (Primary) · Gemini (Fallback) · ChromaDB (RAG) · PostgreSQL · Redis</text>
-</svg>
+  <img src="assets/pipeline.svg" width="100%" alt="Workflow: upload, parse, analyze, optimize, map CO-PO, export"/>
 </p>
+
+Each stage is independently callable over HTTP, so you can stop after analysis, re-run only the mapping, or export without regenerating anything.
 
 ---
 
-## 🔄 Workflow
+## Architecture
 
 <p align="center">
-<svg width="700" height="160" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
-    </marker>
-  </defs>
-
-  <rect x="20" y="40" width="100" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="70" y="75" text-anchor="middle" font-size="20">📄</text>
-  <text x="70" y="100" text-anchor="middle" font-size="11" fill="#475569" font-weight="bold">Upload</text>
-
-  <line x1="120" y1="80" x2="155" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
-
-  <rect x="160" y="40" width="100" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="210" y="75" text-anchor="middle" font-size="20">🔍</text>
-  <text x="210" y="100" text-anchor="middle" font-size="11" fill="#475569" font-weight="bold">Analyze</text>
-
-  <line x1="260" y1="80" x2="295" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
-
-  <rect x="300" y="40" width="100" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="350" y="75" text-anchor="middle" font-size="20">✨</text>
-  <text x="350" y="100" text-anchor="middle" font-size="11" fill="#475569" font-weight="bold">Optimize</text>
-
-  <line x1="400" y1="80" x2="435" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
-
-  <rect x="440" y="40" width="100" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="490" y="75" text-anchor="middle" font-size="20">🗺️</text>
-  <text x="490" y="100" text-anchor="middle" font-size="11" fill="#475569" font-weight="bold">Map CO-PO</text>
-
-  <line x1="540" y1="80" x2="575" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
-
-  <rect x="580" y="40" width="100" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="630" y="75" text-anchor="middle" font-size="20">📦</text>
-  <text x="630" y="100" text-anchor="middle" font-size="11" fill="#475569" font-weight="bold">Export</text>
-</svg>
+  <img src="assets/architecture.svg" width="100%" alt="Layered architecture: React frontend, FastAPI API, domain modules and infrastructure"/>
 </p>
+
+<details>
+<summary><b>Module reference</b> — what each package owns</summary>
+
+<br/>
+
+| Package | Responsibility |
+|---|---|
+| `src/ai/` | `ModelManager` (primary + fallback, JSON coercion), OpenRouter and Gemini clients, prompt library |
+| `src/analysis/` | Syllabus parser, content analyzer, gap analyzer, outcome extractor, redundancy detector, RAG analyzer, lesson-plan extractor |
+| `src/optimization/` | Bloom mapper, content optimizer, SMART objectives optimizer, reference suggester |
+| `src/generation/` | Syllabus generator, staggered chained generator, section schemas, rubrics, domain + industry context |
+| `src/mapping/` | CO–PO–PSO correlation matrix and validation |
+| `src/validation/` | NEP 2020 and accreditation rule engine |
+| `src/rag/` | ChromaDB vector store, ingestion, retriever |
+| `src/export/` | PDF, Excel, LaTeX and Word exporters |
+| `src/collaboration/` | Sharing and version history |
+| `src/notifications/` | Email and in-app notifications |
+| `src/models/` | Persistence repository (SQLAlchemy when available) |
+| `src/tasks/` | Background analysis and export jobs |
+| `src/utils/` | Cache, metrics, retry, logging, text processing, exceptions |
+
+</details>
 
 ---
 
-## 🚀 Quick Start
+## Quick start
 
-### 1. Clone & Install
+<p align="center">
+  <img src="assets/terminal.svg" width="100%" alt="Terminal showing install, configure and run commands"/>
+</p>
+
+### 1 · Install
 
 ```bash
 git clone https://github.com/Jayashri2908/Syllabus-Optimizer.git
 cd Syllabus-Optimizer
-python -m venv venv && source venv/bin/activate  # Windows: venv\Scripts\activate
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure
+### 2 · Configure
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OPENROUTER_API_KEY` | ✅ | Primary AI — [openrouter.ai](https://openrouter.ai) |
-| `GEMINI_API_KEY` | ❌ | Fallback AI — [Google AI Studio](https://makersuite.google.com/app/apikey) |
-| `API_KEY` | Prod only | API authentication key |
-| `ENV` | ❌ | `development` / `staging` / `production` |
+| Variable | Required | Notes |
+|---|:--:|---|
+| `OPENROUTER_API_KEY` | ✅ | Primary provider — [openrouter.ai](https://openrouter.ai) |
+| `GEMINI_API_KEY` | ➖ | Fallback provider — [Google AI Studio](https://aistudio.google.com/apikey) |
+| `API_KEY` | prod | Enables API-key auth; required when `ENV=production` |
+| `CORS_ORIGINS` | ➖ | Comma-separated origins; defaults include `localhost:5173` |
+| `MAX_UPLOAD_SIZE` | ➖ | Upload ceiling in bytes (default 50 MB) |
+| `RATE_LIMIT_REQUESTS` / `RATE_LIMIT_WINDOW` | ➖ | Requests per window, in seconds |
 
-### 3. Run
+> At least one AI key is needed for generation and optimization. Parsing, rule-based mapping and export work without any key.
+
+### 3 · Run
 
 ```bash
-# Backend
+# Backend — http://localhost:8000
 cd webapp/backend && python main.py
 
-# Frontend (new terminal)
+# Frontend — http://localhost:5173 (new terminal)
 cd webapp/frontend && npm install && npm run dev
 ```
 
-<p align="center">
-<svg width="400" height="50" xmlns="http://www.w3.org/2000/svg">
-  <rect x="10" y="10" width="170" height="30" rx="6" fill="#6366f1"/>
-  <text x="95" y="30" text-anchor="middle" font-size="12" fill="white">API: localhost:8000</text>
-  <rect x="200" y="10" width="170" height="30" rx="6" fill="#8b5cf6"/>
-  <text x="285" y="30" text-anchor="middle" font-size="12" fill="white">Docs: localhost:8000/docs</text>
-</svg>
-</p>
+| Surface | URL |
+|---|---|
+| Web UI | `http://localhost:5173` |
+| REST API | `http://localhost:8000` |
+| OpenAPI docs | `http://localhost:8000/docs` |
+
+Windows users can also double-click `start_app.bat` to launch both processes.
 
 ---
 
-## 📡 API Endpoints
+## API
 
 <p align="center">
-<svg width="600" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect x="10" y="10" width="580" height="180" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="300" y="35" text-anchor="middle" font-size="13" fill="#475569" font-weight="bold">REST API — 12 Endpoints</text>
-
-  <rect x="30" y="50" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="40" y="69" font-size="11" fill="#166534" font-family="monospace">POST /api/upload</text>
-  <rect x="210" y="50" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="220" y="69" font-size="11" fill="#166534" font-family="monospace">POST /api/analyze</text>
-  <rect x="390" y="50" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="400" y="69" font-size="11" fill="#166534" font-family="monospace">POST /api/optimize</text>
-
-  <rect x="30" y="85" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="40" y="104" font-size="11" fill="#166534" font-family="monospace">POST /api/generate</text>
-  <rect x="210" y="85" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="220" y="104" font-size="11" fill="#166534" font-family="monospace">POST /api/map-outcomes</text>
-  <rect x="390" y="85" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="400" y="104" font-size="11" fill="#166534" font-family="monospace">POST /api/export/pdf</text>
-
-  <rect x="30" y="120" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="40" y="139" font-size="11" fill="#166534" font-family="monospace">POST /api/export/excel</text>
-  <rect x="210" y="120" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="220" y="139" font-size="11" fill="#166534" font-family="monospace">POST /api/export/word</text>
-  <rect x="390" y="120" width="170" height="28" rx="4" fill="#dcfce7"/>
-  <text x="400" y="139" font-size="11" fill="#166534" font-family="monospace">POST /api/export/latex</text>
-
-  <rect x="30" y="155" width="170" height="28" rx="4" fill="#dbeafe"/>
-  <text x="40" y="174" font-size="11" fill="#1e40af" font-family="monospace">GET /api/health</text>
-  <rect x="210" y="155" width="170" height="28" rx="4" fill="#dbeafe"/>
-  <text x="220" y="174" font-size="11" fill="#1e40af" font-family="monospace">GET /api/metrics</text>
-  <rect x="390" y="155" width="170" height="28" rx="4" fill="#dbeafe"/>
-  <text x="400" y="174" font-size="11" fill="#1e40af" font-family="monospace">POST /api/extract-outcomes</text>
-</svg>
+  <img src="https://img.shields.io/badge/17_routes-0ea5e9?style=flat-square" alt="17 routes"/>
+  <img src="https://img.shields.io/badge/auth-API_key-6366f1?style=flat-square" alt="API key auth"/>
+  <img src="https://img.shields.io/badge/upload-50_MB-059669?style=flat-square" alt="50MB upload"/>
 </p>
 
----
+<details open>
+<summary><b>Analysis &amp; optimization</b></summary>
 
-## 🏛️ Accreditation Standards
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/upload` | Store a document, return a file id |
+| `POST` | `/api/upload-and-analyze` | Upload and analyze in one call |
+| `POST` | `/api/analyze` | Full analysis report (gaps, Bloom, quality) |
+| `POST` | `/api/optimize` | Optimization suggestions for a parsed syllabus |
+| `POST` | `/api/generate` | Generate a syllabus from title, domain and keywords |
+| `POST` | `/api/map-outcomes` | CO–PO–PSO correlation matrix |
+| `POST` | `/api/extract-outcomes` | Pull candidate outcomes from raw text |
+| `POST` | `/api/validate-outcome` | Check one outcome against a standard |
 
-<p align="center">
-<svg width="500" height="100" xmlns="http://www.w3.org/2000/svg">
-  <rect x="20" y="20" width="100" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="70" y="45" text-anchor="middle" font-size="11" fill="#92400e" font-weight="bold">NBA</text>
-  <text x="70" y="65" text-anchor="middle" font-size="9" fill="#92400e">India</text>
+</details>
 
-  <rect x="140" y="20" width="100" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="190" y="45" text-anchor="middle" font-size="11" fill="#92400e" font-weight="bold">NAAC</text>
-  <text x="190" y="65" text-anchor="middle" font-size="9" fill="#92400e">India</text>
+<details>
+<summary><b>Export</b></summary>
 
-  <rect x="260" y="20" width="100" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="310" y="45" text-anchor="middle" font-size="11" fill="#92400e" font-weight="bold">NEP 2020</text>
-  <text x="310" y="65" text-anchor="middle" font-size="9" fill="#92400e">India</text>
+| Method | Endpoint | Format |
+|---|---|---|
+| `POST` | `/api/export/pdf` | ReportLab PDF report |
+| `POST` | `/api/export/latex-pdf` | LaTeX-compiled PDF (formula-safe) |
+| `POST` | `/api/export/excel` | Workbook with CO–PO–PSO sheets |
+| `POST` | `/api/export/word` | Editable DOCX |
 
-  <rect x="380" y="20" width="100" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="430" y="45" text-anchor="middle" font-size="11" fill="#92400e" font-weight="bold">ABET</text>
-  <text x="430" y="65" text-anchor="middle" font-size="9" fill="#92400e">International</text>
-</svg>
-</p>
+</details>
 
----
+<details>
+<summary><b>System</b></summary>
 
-## 🧪 Development
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | Service banner |
+| `GET` | `/health` · `/api/health` | Liveness and dependency status |
+| `GET` | `/v1/models` | Advertised model list |
+| `GET` | `/api/metrics` | Prometheus metrics (no-op if disabled) |
+
+</details>
+
+<details>
+<summary><b>Example request</b></summary>
 
 ```bash
-# Run tests
-pytest tests/ -v --cov=src
-
-# Code quality
-black src/ webapp/backend/ tests/
-flake8 src/ webapp/backend/ tests/
-mypy src/
-
-# Pre-commit hooks
-pre-commit install
-pre-commit run --all-files
+curl -X POST http://localhost:8000/api/analyze \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $API_KEY" \
+  -d '{
+    "course_title": "Machine Learning",
+    "units": [{ "title": "Foundations", "topics": ["Linear models", "Gradient descent"] }],
+    "learning_outcomes": ["Explain how gradient descent minimises loss"]
+  }'
 ```
+
+```json
+{
+  "overall_score": 72.4,
+  "bloom_distribution": { "Remember": 15, "Apply": 25, "Create": 8 },
+  "gaps": [
+    { "type": "bloom", "severity": "medium", "message": "No evaluate-level outcomes" }
+  ],
+  "recommendations": []
+}
+```
+
+</details>
 
 ---
 
-## 📁 Project Structure
-
-```
-SCDO/
-├── src/
-│   ├── ai/              # OpenRouter + Gemini integration
-│   ├── analysis/        # Parser, gap analyzer, RAG
-│   ├── optimization/    # Bloom mapper, content optimizer
-│   ├── generation/      # Syllabus generator, chained generation
-│   ├── mapping/         # CO-PO mapper
-│   ├── export/          # PDF, Excel, LaTeX, JSON exporters
-│   ├── rag/             # ChromaDB vector store
-│   ├── validation/      # NEP 2020, accreditation validators
-│   ├── collaboration/   # Sharing, version history
-│   ├── notifications/   # Email + in-app notifications
-│   ├── tasks/           # Celery background tasks
-│   ├── models/          # SQLAlchemy models
-│   └── utils/           # Cache, metrics, retry, exceptions
-├── webapp/
-│   ├── backend/         # FastAPI server
-│   └── frontend/        # React + TypeScript + Vite
-├── configs/             # YAML configurations
-├── tests/               # Unit + integration tests
-└── docs/                # Documentation
-```
-
----
-
-## 📄 License
-
-This project is developed for academic purposes.
-
----
+## Outcome mapping
 
 <p align="center">
-  <strong>Built with ❤️ using OpenRouter, Gemini, FastAPI & React</strong>
+  <img src="assets/copo-heatmap.svg" width="100%" alt="CO-PO correlation matrix with coverage statistics"/>
+</p>
+
+Mapping runs in three passes, so a provider outage never leaves you without a matrix:
+
+1. **Semantic pass** — embeddings rank each CO against every PO description.
+2. **LLM pass** — the model assigns a 3/2/1 strength and justifies it.
+3. **Rule fallback** — keyword and verb overlap produce a deterministic matrix offline.
+
+<p align="center">
+  <img src="assets/bloom.svg" width="100%" alt="Bloom's revised taxonomy pyramid beside a target outcome distribution"/>
+</p>
+
+The Bloom layer does the same job for cognitive depth: it classifies outcomes, reports the distribution, and flags a course that never leaves *apply*.
+
+---
+
+## Accreditation standards
+
+| Framework | Region | What SCDO checks |
+|---|---|---|
+| **NBA** | India | CO–PO–PSO articulation, attainment thresholds, assessment weighting |
+| **NAAC** | India | Criterion alignment, outcome measurability, feedback loops |
+| **NEP 2020** | India | Multidisciplinary credits, employability skills, learning-outcome phrasing |
+| **ABET** | International | Student outcomes (1–7), continuous-improvement evidence |
+
+Rules live in `configs/` as YAML, so an institution can adjust thresholds without touching code.
+
+---
+
+## Tech stack
+
+| Layer | Stack |
+|---|---|
+| Frontend | React 19, TypeScript 6, Vite 8, React Router 7, Framer Motion, Three.js, Axios |
+| API | FastAPI, Uvicorn, Pydantic v2, Pydantic Settings |
+| AI | OpenRouter (primary), Google Gemini (fallback), sentence-transformers |
+| Retrieval | ChromaDB, LangChain text splitters |
+| Documents | pypdf, pdfplumber, python-docx, PyMuPDF, Tesseract / EasyOCR |
+| Export | ReportLab, fpdf2, openpyxl, PyLaTeX |
+| Platform | SQLAlchemy (optional), diskcache, SMTP, Prometheus |
+
+---
+
+## Project structure
+
+<details>
+<summary><b>Expand the tree</b></summary>
+
+```text
+SCDO/
+├── src/
+│   ├── ai/               # Model manager, OpenRouter + Gemini clients, prompts
+│   ├── analysis/         # Parser, gap analyzer, RAG analyzer, redundancy detector
+│   ├── optimization/     # Bloom mapper, content + objectives optimizers
+│   ├── generation/       # Syllabus generator, chained generator, rubrics
+│   ├── mapping/          # CO–PO–PSO mapper
+│   ├── validation/       # NEP 2020 and accreditation validators
+│   ├── rag/              # ChromaDB store, ingestion, retriever
+│   ├── export/           # PDF, Excel, LaTeX, Word exporters
+│   ├── collaboration/    # Sharing and version history
+│   ├── notifications/    # Email and in-app notifications
+│   ├── tasks/            # Background analysis and export jobs
+│   ├── models/           # Persistence repository (SQLAlchemy optional)
+│   └── utils/            # Cache, metrics, retry, logging, exceptions
+├── webapp/
+│   ├── backend/          # FastAPI app, routers, schemas, dependencies
+│   └── frontend/         # React + TypeScript + Vite UI
+├── configs/              # Accreditation, Bloom, NEP and model YAML
+├── assets/               # README diagrams
+├── tests/                # Unit and integration suites
+└── docs/                 # Setup, architecture, research paper, viva notes
+```
+
+See [`DIRECTORY_MAP.md`](DIRECTORY_MAP.md) for a file-by-file reference.
+
+</details>
+
+---
+
+## Development
+
+```bash
+pytest tests/ -v --cov=src          # tests + coverage
+black src/ webapp/backend/ tests/   # format
+flake8 src/ webapp/backend/ tests/  # lint
+mypy src/                           # types
+pre-commit run --all-files          # all hooks
+```
+
+CI runs on every push to `main` and every pull request: Black, Flake8, mypy, Bandit, a dependency audit, the Python test suite with coverage, an oxlint + type-check + build of the frontend, a Docker image build and a Trivy scan.
+
+<table>
+<tr><td><b>Backend</b></td><td>Python 3.12 · pytest · Black · Flake8 · mypy · Bandit</td></tr>
+<tr><td><b>Frontend</b></td><td>Node 20 · oxlint · tsc · Vite build</td></tr>
+<tr><td><b>Container</b></td><td>Docker Compose · multi-stage image</td></tr>
+</table>
+
+<details>
+<summary><b>Common setup issues</b></summary>
+
+<br/>
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `503 AI service unavailable` | No provider key, or both providers failed | Set `OPENROUTER_API_KEY`; parsing, rule-based mapping and export still work |
+| Scanned PDF returns no units | No OCR engine installed | Install Tesseract and add it to `PATH`, or `pip install easyocr` for the pip-only pipeline |
+| `latex-pdf` export fails | No TeX distribution | Install MiKTeX or TeX Live, or use `POST /api/export/pdf` |
+| `Address already in use` on 8000 | Another process owns the port | `uvicorn main:app --port 8001` inside `webapp/backend` |
+| CORS error from the UI | Origin missing from the allowlist | Add `http://localhost:5173` to `CORS_ORIGINS` |
+
+</details>
+
+---
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [`docs/SETUP.md`](docs/SETUP.md) | Step-by-step environment setup |
+| [`docs/architecture.md`](docs/architecture.md) | Data flow and module contracts |
+| [`docs/Research_Paper.md`](docs/Research_Paper.md) | Method, evaluation and results |
+| [`docs/Viva_QA.md`](docs/Viva_QA.md) | Defence preparation |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, style and review rules |
+
+---
+
+## License
+
+Released for academic use under the MIT License. See [`LICENSE`](LICENSE).
+
+<p align="center">
+  <sub>Built with FastAPI, React and free-tier AI — OpenRouter &amp; Google Gemini.</sub>
 </p>

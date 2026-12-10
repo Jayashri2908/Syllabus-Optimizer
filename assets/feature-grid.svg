@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-labelledby="featTitle">
+  <title id="featTitle">SCDO feature overview — six capabilities</title>
+  <defs>
+    <style>
+      .ui{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,'SF Mono','Cascadia Code',Consolas,monospace}
+      .tile{animation:lift 9s ease-in-out infinite}
+      .d1{animation-delay:0s}.d2{animation-delay:1.5s}.d3{animation-delay:3s}
+      .d4{animation-delay:4.5s}.d5{animation-delay:6s}.d6{animation-delay:7.5s}
+      @keyframes lift{0%,88%,100%{transform:translateY(0)}6%,22%{transform:translateY(-3px)}}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="520" fill="#FAF7F0"/>
+
+  <!-- 1 -->
+  <g class="tile d1">
+    <rect x="15" y="20" width="340" height="230" rx="18" fill="#4338CA" fill-opacity="0.045" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="15" y="20" width="340" height="230" rx="18" fill="none" stroke="#4338CA" stroke-opacity="0.16"/>
+    <rect x="41" y="52" width="42" height="42" rx="13" fill="#4338CA" fill-opacity="0.10"/>
+    <g stroke="#4338CA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <rect x="52" y="61" width="16" height="22" rx="2.5"/>
+      <path d="M57 68h6M57 74h6M57 80h4"/>
+    </g>
+    <text x="41" y="126" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">Syllabus Analysis</text>
+    <text x="41" y="152" class="ui" font-size="12.5" fill="#5C5446">Parses PDF, DOCX and TXT into structured</text>
+    <text x="41" y="171" class="ui" font-size="12.5" fill="#5C5446">units, outcomes and assessment data.</text>
+    <text x="41" y="222" class="mono" font-size="10" letter-spacing="0.8" fill="#4338CA" fill-opacity="0.65">PDF · DOCX · TXT</text>
+  </g>
+
+  <!-- 2 -->
+  <g class="tile d2">
+    <rect x="380" y="20" width="340" height="230" rx="18" fill="#D97706" fill-opacity="0.05" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="380" y="20" width="340" height="230" rx="18" fill="none" stroke="#D97706" stroke-opacity="0.18"/>
+    <rect x="406" y="52" width="42" height="42" rx="13" fill="#D97706" fill-opacity="0.12"/>
+    <g stroke="#D97706" stroke-width="1.9" stroke-linecap="round" fill="none">
+      <circle cx="427" cy="73" r="10"/>
+      <circle cx="427" cy="73" r="3.5"/>
+      <path d="M427 60v5M427 81v5M414 73h5M435 73h5"/>
+    </g>
+    <text x="406" y="126" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">Gap Analysis</text>
+    <text x="406" y="152" class="ui" font-size="12.5" fill="#5C5446">Flags Bloom's coverage gaps, unmapped</text>
+    <text x="406" y="171" class="ui" font-size="12.5" fill="#5C5446">COs and weak assessment design.</text>
+    <text x="406" y="222" class="mono" font-size="10" letter-spacing="0.8" fill="#D97706" fill-opacity="0.8">COVERAGE · DEPTH</text>
+  </g>
+
+  <!-- 3 -->
+  <g class="tile d3">
+    <rect x="745" y="20" width="340" height="230" rx="18" fill="#059669" fill-opacity="0.05" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="745" y="20" width="340" height="230" rx="18" fill="none" stroke="#059669" stroke-opacity="0.18"/>
+    <rect x="771" y="52" width="42" height="42" rx="13" fill="#059669" fill-opacity="0.12"/>
+    <g stroke="#059669" stroke-width="1.9" stroke-linejoin="round" fill="none">
+      <path d="M792 60l2.8 7.2L802 70l-7.2 2.8L792 80l-2.8-7.2L782 70l7.2-2.8z"/>
+      <path d="M802 79l1.4 3.6L807 84l-3.6 1.4L802 89l-1.4-3.6L797 84l3.6-1.4z" stroke-width="1.5"/>
+    </g>
+    <text x="771" y="126" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">AI Optimization</text>
+    <text x="771" y="152" class="ui" font-size="12.5" fill="#5C5446">Rewrites outcomes and units with cited,</text>
+    <text x="771" y="171" class="ui" font-size="12.5" fill="#5C5446">standards-aware suggestions.</text>
+    <text x="771" y="222" class="mono" font-size="10" letter-spacing="0.8" fill="#059669" fill-opacity="0.8">CITED REWRITES</text>
+  </g>
+
+  <!-- 4 -->
+  <g class="tile d4">
+    <rect x="15" y="270" width="340" height="230" rx="18" fill="#4338CA" fill-opacity="0.045" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="15" y="270" width="340" height="230" rx="18" fill="none" stroke="#4338CA" stroke-opacity="0.16"/>
+    <rect x="41" y="302" width="42" height="42" rx="13" fill="#4338CA" fill-opacity="0.10"/>
+    <g stroke="#4338CA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M52 317l10-6 10 6-10 6z"/>
+      <path d="M52 320v4l10 6 10-6v-4" stroke-width="1.6"/>
+      <path d="M70 313v-8M66 309h8" stroke-width="1.6"/>
+    </g>
+    <text x="41" y="376" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">Syllabus Generation</text>
+    <text x="41" y="402" class="ui" font-size="12.5" fill="#5C5446">Drafts a complete outcome-based syllabus</text>
+    <text x="41" y="421" class="ui" font-size="12.5" fill="#5C5446">from a title and a few keywords.</text>
+    <text x="41" y="472" class="mono" font-size="10" letter-spacing="0.8" fill="#4338CA" fill-opacity="0.65">TITLE → SYLLABUS</text>
+  </g>
+
+  <!-- 5 -->
+  <g class="tile d5">
+    <rect x="380" y="270" width="340" height="230" rx="18" fill="#E11D48" fill-opacity="0.045" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="380" y="270" width="340" height="230" rx="18" fill="none" stroke="#E11D48" stroke-opacity="0.16"/>
+    <rect x="406" y="302" width="42" height="42" rx="13" fill="#E11D48" fill-opacity="0.10"/>
+    <g stroke="#E11D48" stroke-width="1.7" fill="none" stroke-linecap="round">
+      <rect x="416" y="312" width="9" height="9" rx="2"/>
+      <rect x="429" y="312" width="9" height="9" rx="2"/>
+      <rect x="416" y="325" width="9" height="9" rx="2"/>
+      <rect x="429" y="325" width="9" height="9" rx="2" fill="#E11D48" fill-opacity="0.35"/>
+    </g>
+    <text x="406" y="376" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">CO–PO Mapping</text>
+    <text x="406" y="402" class="ui" font-size="12.5" fill="#5C5446">Semantic correlation matrix with a</text>
+    <text x="406" y="421" class="ui" font-size="12.5" fill="#5C5446">deterministic rule-based fallback.</text>
+    <text x="406" y="472" class="mono" font-size="10" letter-spacing="0.8" fill="#E11D48" fill-opacity="0.8">LLM + RULES</text>
+  </g>
+
+  <!-- 6 -->
+  <g class="tile d6">
+    <rect x="745" y="270" width="340" height="230" rx="18" fill="#D97706" fill-opacity="0.05" stroke="rgba(26,26,46,0.10)"/>
+    <rect x="745" y="270" width="340" height="230" rx="18" fill="none" stroke="#D97706" stroke-opacity="0.18"/>
+    <rect x="771" y="302" width="42" height="42" rx="13" fill="#D97706" fill-opacity="0.12"/>
+    <g stroke="#D97706" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M782 330v-14"/>
+      <path d="M776 322l6-6 6 6"/>
+      <path d="M782 332h12"/>
+    </g>
+    <text x="771" y="376" class="ui" font-size="17" font-weight="700" fill="#1A1A2E">Multi-format Export</text>
+    <text x="771" y="402" class="ui" font-size="12.5" fill="#5C5446">Ships to PDF, Excel, LaTeX, Word and</text>
+    <text x="771" y="421" class="ui" font-size="12.5" fill="#5C5446">JSON in a single click.</text>
+    <text x="771" y="472" class="mono" font-size="10" letter-spacing="0.8" fill="#D97706" fill-opacity="0.85">ONE CLICK</text>
+  </g>
+</svg>
