@@ -34,10 +34,22 @@ class GenerateRequest(BaseModel):
     use_chained_generation: bool = True
 
 
+class PDFOptions(BaseModel):
+    """Presentation options for the PDF report (chosen in the Specs page)."""
+    cover_page: bool = True
+    summary_dashboard: bool = True
+    bloom_chart: bool = True
+    co_po_mapping: bool = True
+    references: bool = True
+    page_numbers: bool = True
+    accent: str = "indigo"
+
+
 class OptimizeRequest(BaseModel):
     syllabus_data: Dict[str, Any]
     optimization_goals: List[str] = []
     analysis_data: Optional[Dict[str, Any]] = None
+    pdf_options: Optional[PDFOptions] = None
 
 
 class MapRequest(BaseModel):

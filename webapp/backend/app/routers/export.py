@@ -43,7 +43,8 @@ async def export_pdf(request: OptimizeRequest, comps=Depends(get_components)):
             syllabus_data, 
             pdf_path, 
             include_mapping=True,
-            analysis_data=analysis_data
+            analysis_data=analysis_data,
+            options=request.pdf_options.model_dump() if request.pdf_options else None
         )
         
         if not success:

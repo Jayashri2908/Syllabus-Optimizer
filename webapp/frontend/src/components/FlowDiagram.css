@@ -107,11 +107,14 @@
 
 .svg-node {
   cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.svg-node:hover {
-  transform: translateY(-5px);
+.svg-node .glass-rect {
+  transition: stroke-width 0.2s ease, fill 0.2s ease;
+}
+
+.svg-node:hover .glass-rect {
+  stroke-width: 2.5;
 }
 
 .node-content {

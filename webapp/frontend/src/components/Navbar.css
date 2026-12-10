@@ -59,6 +59,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 0.375rem;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -172,7 +173,7 @@
 }
 
 /* ── Mobile breakpoint ─────────────────────────────── */
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   .navbar-links {
     display: none;
   }

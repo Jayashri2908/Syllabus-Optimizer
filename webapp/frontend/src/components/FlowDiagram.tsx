@@ -69,21 +69,6 @@ const FlowDiagram = () => {
     <div className="svg-diagram-wrapper">
       <div className="svg-canvas-container glass">
         <svg viewBox={`0 0 ${width} ${height}`} className="main-svg" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="8" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
-            <linearGradient id="glassGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.8)" className="glass-stop-light" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0.2)" className="glass-stop-dark" />
-            </linearGradient>
-            <linearGradient id="glassGradientDark" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgba(30,30,50,0.9)" />
-              <stop offset="100%" stopColor="rgba(20,20,34,0.6)" />
-            </linearGradient>
-          </defs>
-
           {connections.map((conn) => (
             <g key={conn.id}>
               <path
@@ -110,11 +95,9 @@ const FlowDiagram = () => {
             <g key={node.id} className="svg-node" transform={`translate(${node.x}, ${node.y})`}>
               <rect
                 x="-75" y="-35" width="150" height="70" rx="16"
-                fill="url(#glassGradient)"
-                stroke="var(--accent-indigo-light)" strokeWidth="2"
-                filter="url(#glow)"
+                fill="var(--surface-glass)"
+                stroke="var(--accent-indigo)" strokeWidth="1.5"
                 className="glass-rect"
-                style={{ opacity: 0.85 }}
               />
 
               <foreignObject x="-75" y="-35" width="150" height="70">

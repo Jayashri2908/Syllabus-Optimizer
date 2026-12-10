@@ -10,7 +10,9 @@ import {
   GenerateRequest,
   GenerateResponse,
   MapResponse,
+  PDFOptions,
 } from '../types';
+import { loadPDFOptions } from '../lib/pdfOptions';
 import toast from 'react-hot-toast';
 
 const api = axios.create({
@@ -106,11 +108,13 @@ export const mapOutcomes = async (requestData: {
 
 export const exportPDF = async (
   syllabusData: SyllabusData,
-  analysisData: AnalysisResult | null = null
+  analysisData: AnalysisResult | null = null,
+  options: PDFOptions | null = null
 ): Promise<Blob> => {
   const response = await api.post('/export/pdf', {
     syllabus_data: syllabusData,
-    analysis_data: analysisData
+    analysis_data: analysisData,
+    pdf_options: options ?? loadPDFOptions()
   }, { responseType: 'blob' });
   return response.data as Blob;
 };
@@ -137,7 +141,7 @@ export const getSystemHealth = async (): Promise<SystemHealth> => {
   const start = performance.now();
   let data: Partial<SystemHealth> = { status: 'offline' };
   try {
-    const response = await api.get<SystemHealth>('/api/health');
+    const response = await api.get<SystemHealth>('/health');
     data = response.data;
   } catch {
     // Return offline payload on fail

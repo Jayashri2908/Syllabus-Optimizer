@@ -49,6 +49,22 @@ export interface References {
 }
 
 // ---------------------------------------------------------------------------
+// PDF Report Options (chosen in the Specs page PDF Studio)
+// ---------------------------------------------------------------------------
+
+export type PDFAccent = 'indigo' | 'emerald' | 'amber' | 'rose' | 'slate';
+
+export interface PDFOptions {
+  cover_page: boolean;
+  summary_dashboard: boolean;
+  bloom_chart: boolean;
+  co_po_mapping: boolean;
+  references: boolean;
+  page_numbers: boolean;
+  accent: PDFAccent;
+}
+
+// ---------------------------------------------------------------------------
 // Core Domain Models
 // ---------------------------------------------------------------------------
 
