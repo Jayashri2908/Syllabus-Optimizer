@@ -22,7 +22,7 @@ class GeminiModel(BaseAIModel):
 
     def __init__(self, config: dict = None):
         super().__init__(config)
-        self.api_key = os.getenv("GEMINI_API_KEY", self.config.get("api_key"))
+        self.api_key = os.getenv("GEMINI_API_KEY") or self.config.get("api_key")
         # Stable free-tier flash model; fallbacks cover retirements/quotas
         self.model_name = self.config.get("model", "gemini-3.5-flash-lite")
         self.client = None

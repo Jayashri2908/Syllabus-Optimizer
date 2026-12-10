@@ -3,6 +3,8 @@ LaTeX PDF Exporter for SCDO
 Generates professional academic PDFs with proper math formula rendering
 """
 
+from __future__ import annotations
+
 import logging
 import re
 import subprocess

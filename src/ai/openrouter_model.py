@@ -23,7 +23,7 @@ class OpenRouterModel(BaseAIModel):
 
     def __init__(self, config: dict = None):
         super().__init__(config)
-        self.api_key = os.getenv("OPENROUTER_API_KEY", self.config.get("api_key"))
+        self.api_key = os.getenv("OPENROUTER_API_KEY") or self.config.get("api_key")
         # Default to a currently-live free model
         self.model_name = self.config.get("model", "google/gemma-4-31b-it:free")
         # Reasoning models spend the output budget on hidden thinking before
