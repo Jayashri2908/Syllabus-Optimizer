@@ -1,10 +1,12 @@
 """Shared test fixtures for SCDO"""
+
 import pytest
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "webapp" / "backend"))
 
 
 @pytest.fixture

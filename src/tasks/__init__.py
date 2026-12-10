@@ -1,4 +1,5 @@
 """Background task queue for SCDO"""
+
 import os
 import logging
 from typing import Optional
@@ -7,6 +8,7 @@ logger = logging.getLogger(__name__)
 
 try:
     from celery import Celery
+
     CELERY_AVAILABLE = True
 except ImportError:
     CELERY_AVAILABLE = False

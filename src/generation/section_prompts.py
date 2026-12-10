@@ -3,32 +3,32 @@ Section Prompts for Staggered LLM Chaining
 User prompts for each section with strictness (temperature) tuning
 """
 
-from typing import Dict, List, Any, Optional
-import json
+from typing import Dict, Any
 import yaml
 from pathlib import Path
 
 
 class SectionPrompts:
-    
+
     _verified_refs = None
-    
+
     @classmethod
     def _load_verified_references(cls) -> dict:
         if cls._verified_refs is None:
             config_path = Path(__file__).parent.parent.parent / "configs" / "verified_references.yaml"
             try:
-                with open(config_path, 'r') as f:
+                with open(config_path, "r") as f:
                     cls._verified_refs = yaml.safe_load(f) or {}
             except Exception:
                 cls._verified_refs = {}
         return cls._verified_refs
+
     """
     User prompts for each syllabus section.
     Uses a shared system prompt for overall structure consistency,
     with section-specific user prompts for each generation stage.
     """
-    
+
     # Master system prompt declaring overall syllabus structure
     MASTER_SYSTEM_PROMPT = """You are an expert curriculum designer and academic content specialist creating a comprehensive course syllabus.
 
@@ -55,57 +55,54 @@ You will generate each section one at a time. The user will provide accumulated 
         "overview": {
             "temperature": 0.3,  # Moderate - allow some creativity
             "max_tokens": 400,
-            "description": "Course overview needs some creativity but consistency"
+            "description": "Course overview needs some creativity but consistency",
         },
         "objectives": {
             "temperature": 0.2,  # Low - objectives should be structured
             "max_tokens": 500,
-            "description": "Objectives need consistent action-verb format"
+            "description": "Objectives need consistent action-verb format",
         },
         "outcomes": {
             "temperature": 0.2,  # Low - outcomes must follow Bloom's structure
             "max_tokens": 700,
-            "description": "Learning outcomes must be precise and measurable"
+            "description": "Learning outcomes must be precise and measurable",
         },
         "units": {
             "temperature": 0.4,  # Allow variety in detailed content
             "max_tokens": 8000,  # Must accommodate rich topic content (descriptions, subtopics, examples)
-            "description": "Units need extensive detailed topics with descriptions, subtopics, examples"
+            "description": "Units need extensive detailed topics with descriptions, subtopics, examples",
         },
         "single_unit": {
             "temperature": 0.4,
             "max_tokens": 2500,  # Per-unit generation: focused output with rich detail
-            "description": "Single unit with 5-6 richly detailed topics"
+            "description": "Single unit with 5-6 richly detailed topics",
         },
         "references": {
             "temperature": 0.1,  # Very low - must cite real resources
             "max_tokens": 600,
-            "description": "References must be real and accurate"
+            "description": "References must be real and accurate",
         },
     }
-    
+
     @classmethod
     def get_strictness(cls, section: str) -> Dict[str, Any]:
         """Get temperature and token config for a section"""
-        return cls.STRICTNESS_CONFIG.get(section, {
-            "temperature": 0.3,
-            "max_tokens": 500
-        })
-    
+        return cls.STRICTNESS_CONFIG.get(section, {"temperature": 0.3, "max_tokens": 500})
+
     @staticmethod
     def get_overview_prompt(context: Dict[str, Any]) -> str:
         """
         Generate user prompt for course overview section.
-        
+
         Args:
             context: Contains course_title, course_code, domain, keywords, etc.
-            
+
         Returns:
             User prompt for overview generation
         """
-        keywords = context.get('keywords', [])
-        keywords_str = ', '.join(keywords[:6]) if keywords else 'general topics'
-        
+        keywords = context.get("keywords", [])
+        keywords_str = ", ".join(keywords[:6]) if keywords else "general topics"
+
         return f"""Generate the course overview for:
 
 Course Title: {context.get('course_title', 'Untitled Course')}
@@ -133,16 +130,16 @@ Be concise, specific, and avoid generic statements."""
     def get_objectives_prompt(context: Dict[str, Any]) -> str:
         """
         Generate user prompt for course objectives section.
-        
+
         Args:
             context: Includes previous overview
         """
-        overview = context.get('overview', {})
-        overview_text = overview.get('overview_text', '') if isinstance(overview, dict) else str(overview)
-        
-        keywords = context.get('keywords', [])
-        keywords_str = ', '.join(keywords[:5]) if keywords else ''
-        
+        overview = context.get("overview", {})
+        overview_text = overview.get("overview_text", "") if isinstance(overview, dict) else str(overview)
+
+        keywords = context.get("keywords", [])
+        keywords_str = ", ".join(keywords[:5]) if keywords else ""
+
         return f"""Generate course objectives for:
 
 Course: {context.get('course_title', 'Untitled Course')}
@@ -174,21 +171,21 @@ Requirements:
     def get_outcomes_prompt(context: Dict[str, Any]) -> str:
         """
         Generate user prompt for learning outcomes section.
-        
+
         Args:
             context: Includes previous overview and objectives
         """
-        objectives = context.get('objectives', {})
+        objectives = context.get("objectives", {})
         if isinstance(objectives, dict):
-            obj_list = objectives.get('objectives', [])
-            obj_texts = [o.get('text', '') if isinstance(o, dict) else str(o) for o in obj_list[:3]]
-            objectives_str = '; '.join(obj_texts)
+            obj_list = objectives.get("objectives", [])
+            obj_texts = [o.get("text", "") if isinstance(o, dict) else str(o) for o in obj_list[:3]]
+            objectives_str = "; ".join(obj_texts)
         else:
             objectives_str = str(objectives)[:200]
-        
-        keywords = context.get('keywords', [])
-        num_outcomes = context.get('num_outcomes', 5)
-        
+
+        keywords = context.get("keywords", [])
+        num_outcomes = context.get("num_outcomes", 5)
+
         return f"""Generate learning outcomes for:
 
 Course: {context.get('course_title', 'Untitled Course')}
@@ -224,34 +221,34 @@ Requirements:
         Generates RICH topic content with descriptions, subtopics, key concepts, and examples.
         Keywords are treated as thematic anchors that must be expanded into real subtopics.
         """
-        keywords = context.get('keywords', [])
-        num_units = context.get('num_units', 5)
-        course_title = context.get('course_title', 'Untitled Course')
-        domain = context.get('domain', 'engineering')
-        
+        keywords = context.get("keywords", [])
+        num_units = context.get("num_units", 5)
+        course_title = context.get("course_title", "Untitled Course")
+        domain = context.get("domain", "engineering")
+
         # Get hours per unit from credits
-        credits = context.get('credits', '3-1-0')
+        credits = context.get("credits", "3-1-0")
         try:
-            parts = credits.split('-')
+            parts = credits.split("-")
             l, t = int(parts[0]), int(parts[1]) if len(parts) > 1 else 0
             total_hours = (l + t) * 15
             hours_per_unit = total_hours // num_units
-        except:
+        except (ValueError, ZeroDivisionError):
             hours_per_unit = 10
-        
+
         # Check for user-provided unit topics
-        unit_topics = context.get('unit_topics', [])
+        unit_topics = context.get("unit_topics", [])
         unit_structure = ""
         if unit_topics:
             hints = []
             for ut in unit_topics[:num_units]:
-                unit_num = ut.get('unit_number', 0)
-                topics = ut.get('topics', [])
+                unit_num = ut.get("unit_number", 0)
+                topics = ut.get("topics", [])
                 if unit_num and topics:
                     hints.append(f"Unit {unit_num}: {', '.join(topics[:6])}")
             if hints:
                 unit_structure = "\n\n**USER-PROVIDED UNIT STRUCTURE (USE THESE AS UNIT THEMES):**\n" + "\n".join(hints)
-        
+
         return f"""Generate a comprehensive university-style syllabus for:
 
 Course: {course_title}
@@ -360,25 +357,25 @@ Generate exactly {num_units} units with 5-6 richly detailed topics each. Remembe
         Generate a focused prompt for ONE unit at a time.
         This produces much richer content since the LLM budget is focused on ~5 topics.
         """
-        unit_number = context.get('unit_number', 1)
-        unit_theme = context.get('unit_theme', '')
-        unit_keywords = context.get('unit_keywords', [])
-        course_title = context.get('course_title', 'Untitled Course')
-        domain = context.get('domain', 'engineering')
-        hours_per_unit = context.get('hours_per_unit', 10)
-        previous_units = context.get('previous_units', [])
+        unit_number = context.get("unit_number", 1)
+        unit_theme = context.get("unit_theme", "")
+        unit_keywords = context.get("unit_keywords", [])
+        course_title = context.get("course_title", "Untitled Course")
+        domain = context.get("domain", "engineering")
+        hours_per_unit = context.get("hours_per_unit", 10)
+        previous_units = context.get("previous_units", [])
 
         # Build dedup context from previously generated units
         dedup_section = ""
         if previous_units:
             covered = []
             for pu in previous_units:
-                title = pu.get('title', '')
-                topics = [t.get('topic', '') if isinstance(t, dict) else str(t) for t in pu.get('topics', [])]
+                title = pu.get("title", "")
+                topics = [t.get("topic", "") if isinstance(t, dict) else str(t) for t in pu.get("topics", [])]
                 covered.append(f"Unit {pu.get('unit_number')}: {title} -- {', '.join(topics)}")
             dedup_section = "\n\n**ALREADY COVERED (DO NOT REPEAT):**\n" + "\n".join(covered)
 
-        kw_str = ', '.join(unit_keywords) if unit_keywords else unit_theme
+        kw_str = ", ".join(unit_keywords) if unit_keywords else unit_theme
 
         return f"""Generate Unit {unit_number} for a university course.
 
@@ -419,23 +416,23 @@ Generate 5-6 richly detailed topics. Every field is REQUIRED -- do not skip desc
         """
         Generate user prompt for references section with verified suggestions.
         """
-        keywords = context.get('keywords', [])
-        domain = context.get('domain', 'general')
-        
-        course_title = context.get('course_title', '')
-        if any(term in course_title.lower() for term in ['advanced', 'graduate', 'phd']):
+        keywords = context.get("keywords", [])
+        domain = context.get("domain", "general")
+
+        course_title = context.get("course_title", "")
+        if any(term in course_title.lower() for term in ["advanced", "graduate", "phd"]):
             level = "advanced/graduate"
-        elif any(term in course_title.lower() for term in ['intro', 'basic', 'fundamental']):
+        elif any(term in course_title.lower() for term in ["intro", "basic", "fundamental"]):
             level = "introductory"
         else:
             level = "intermediate/undergraduate"
-        
+
         verified_section = ""
         verified_refs = cls._load_verified_references()
-        domain_refs = verified_refs.get(domain, verified_refs.get('general', {}))
+        domain_refs = verified_refs.get(domain, verified_refs.get("general", {}))
         if domain_refs:
-            verified_books = domain_refs.get('textbooks', [])
-            verified_online = domain_refs.get('online_resources', [])
+            verified_books = domain_refs.get("textbooks", [])
+            verified_online = domain_refs.get("online_resources", [])
             if verified_books or verified_online:
                 verified_section = f"""
 
@@ -447,7 +444,7 @@ Online Resources:
 {chr(10).join(f'- {r}' for r in verified_online[:4])}
 
 IMPORTANT: Select 3-4 textbooks and 2-3 online resources from the verified list above. You may add 1-2 additional references if you are CERTAIN they exist."""
-        
+
         return f"""Generate references for:
 
 Course: {context.get('course_title', 'Untitled Course')}
@@ -483,18 +480,14 @@ Requirements:
 - Appropriate for {level} level"""
 
     @classmethod
-    def get_prompt_for_section(
-        cls, 
-        section: str, 
-        context: Dict[str, Any]
-    ) -> tuple[str, str, Dict[str, Any]]:
+    def get_prompt_for_section(cls, section: str, context: Dict[str, Any]) -> tuple[str, str, Dict[str, Any]]:
         """
         Get the complete prompt configuration for a section.
-        
+
         Args:
             section: Section name (overview, objectives, outcomes, units, references)
             context: Accumulated context from previous sections
-            
+
         Returns:
             Tuple of (system_prompt, user_prompt, strictness_config)
         """
@@ -507,12 +500,12 @@ Requirements:
             "single_unit": cls.get_single_unit_prompt,
             "references": cls.get_references_prompt,
         }
-        
+
         method = prompt_methods.get(section.lower())
         if not method:
             raise ValueError(f"Unknown section: {section}")
-        
+
         user_prompt = method(context)
         strictness = cls.get_strictness(section.lower().replace("learning_outcomes", "outcomes"))
-        
+
         return cls.MASTER_SYSTEM_PROMPT, user_prompt, strictness

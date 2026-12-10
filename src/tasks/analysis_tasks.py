@@ -1,4 +1,5 @@
 """Background analysis tasks"""
+
 import logging
 from typing import Dict, Any
 
@@ -6,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 try:
     from . import celery_app
+
     TASKS_AVAILABLE = True
 except ImportError:
     TASKS_AVAILABLE = False
@@ -14,6 +16,7 @@ except ImportError:
 def _analyze_syllabus_task(syllabus_data: Dict[str, Any]) -> Dict[str, Any]:
     try:
         from src.analysis.gap_analyzer import GapAnalyzer
+
         analyzer = GapAnalyzer()
         result = analyzer.analyze(syllabus_data)
         return {"success": True, "analysis": result}
@@ -25,6 +28,7 @@ def _analyze_syllabus_task(syllabus_data: Dict[str, Any]) -> Dict[str, Any]:
 def _optimize_syllabus_task(syllabus_data: Dict[str, Any]) -> Dict[str, Any]:
     try:
         from src.optimization.content_optimizer import ContentOptimizer
+
         optimizer = ContentOptimizer()
         result = optimizer.optimize_full_syllabus(syllabus_data)
         return {"success": True, "optimization": result}
@@ -34,6 +38,7 @@ def _optimize_syllabus_task(syllabus_data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 if TASKS_AVAILABLE:
+
     @celery_app.task(bind=True, name="tasks.analyze_syllabus")
     def analyze_syllabus_task(self, syllabus_data: Dict[str, Any]):
         self.update_state(state="PROGRESS", meta={"progress": 10, "status": "Starting analysis"})
@@ -47,7 +52,9 @@ if TASKS_AVAILABLE:
         result = _optimize_syllabus_task(syllabus_data)
         self.update_state(state="PROGRESS", meta={"progress": 100, "status": "Complete"})
         return result
+
 else:
+
     def analyze_syllabus_task(syllabus_data: Dict[str, Any]):
         return _analyze_syllabus_task(syllabus_data)
 

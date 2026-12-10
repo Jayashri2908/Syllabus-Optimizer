@@ -1,4 +1,5 @@
 """Retry and circuit breaker utilities"""
+
 import time
 import logging
 from functools import wraps
@@ -37,10 +38,7 @@ class CircuitBreaker:
 
 
 def retry_with_backoff(
-    max_retries: int = 3,
-    initial_delay: float = 1.0,
-    backoff_factor: float = 2.0,
-    exceptions: tuple = (Exception,)
+    max_retries: int = 3, initial_delay: float = 1.0, backoff_factor: float = 2.0, exceptions: tuple = (Exception,)
 ):
     def decorator(func: Callable) -> Callable:
         @wraps(func)
@@ -60,5 +58,7 @@ def retry_with_backoff(
                         time.sleep(delay)
                         delay *= backoff_factor
             raise last_exception
+
         return wrapper
+
     return decorator

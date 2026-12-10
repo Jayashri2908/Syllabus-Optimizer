@@ -2,7 +2,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
-import os
 import sys
 import time
 import uuid
@@ -93,7 +92,7 @@ app = FastAPI(
     title="Syllabus and Curriculum Design Optimizer API",
     description="AI-powered syllabus analysis, optimization, and generation",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
@@ -142,14 +141,11 @@ async def global_exception_handler(request: Request, exc: Exception):
     request_id = getattr(request.state, "request_id", "unknown")
     logger.error(f"[{request_id}] Unhandled exception on {request.method} {request.url.path}: {exc}")
     import traceback
+
     logger.error(traceback.format_exc())
     return JSONResponse(
         status_code=500,
-        content={
-            "detail": "Internal server error.",
-            "error_code": "INTERNAL_ERROR",
-            "request_id": request_id
-        }
+        content={"detail": "Internal server error.", "error_code": "INTERNAL_ERROR", "request_id": request_id},
     )
 
 

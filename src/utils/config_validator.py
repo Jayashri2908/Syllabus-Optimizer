@@ -1,6 +1,6 @@
 """Configuration validation for SCDO"""
+
 import os
-import sys
 from pathlib import Path
 from typing import List, Dict, Any
 import yaml
@@ -59,6 +59,7 @@ def validate_config() -> Dict[str, Any]:
 
 def log_config_status(config: Dict[str, Any]):
     import logging
+
     logger = logging.getLogger(__name__)
     logger.info(f"Environment: {config['env']}")
     logger.info(f"OpenRouter available: {config['has_openrouter']}")

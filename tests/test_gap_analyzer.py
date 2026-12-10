@@ -1,5 +1,5 @@
 """Tests for GapAnalyzer"""
-import pytest
+
 from src.analysis.gap_analyzer import GapAnalyzer
 
 

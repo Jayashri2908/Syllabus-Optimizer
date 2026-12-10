@@ -1,5 +1,5 @@
 """Tests for COPOMapper"""
-import pytest
+
 from src.mapping.co_po_mapper import COPOMapper
 
 
@@ -16,12 +16,7 @@ class TestCOPOMapper:
 
     def test_calculate_correlation(self):
         mapper = COPOMapper()
-        score = mapper._calculate_correlation(
-            "Apply machine learning algorithms",
-            "apply",
-            "PO1",
-            "engineering"
-        )
+        score = mapper._calculate_correlation("Apply machine learning algorithms", "apply", "PO1", "engineering")
         assert 0 <= score <= 3
 
     def test_generate_mapping_matrix(self):

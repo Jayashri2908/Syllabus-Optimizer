@@ -1,8 +1,9 @@
 """Performance optimization utilities for SCDO"""
+
 import time
 import logging
 import functools
-from typing import Callable, Any, Optional
+from typing import Callable
 from contextlib import contextmanager
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,7 @@ def timed(func: Callable) -> Callable:
         duration = time.time() - start
         logger.info(f"{func.__name__} completed in {duration:.3f}s")
         return result
+
     return wrapper
 
 
@@ -42,9 +44,7 @@ class QueryOptimizer:
     def batch_query(queries: list, n_results: int = 3) -> list:
         results = []
         for query in queries:
-            results.append(
-                QueryOptimizer.optimize_chroma_query(query, n_results)
-            )
+            results.append(QueryOptimizer.optimize_chroma_query(query, n_results))
         return results
 
 
@@ -53,6 +53,7 @@ class MemoryOptimizer:
     def clear_matplotlib():
         try:
             import matplotlib.pyplot as plt
+
             plt.close("all")
         except ImportError:
             pass

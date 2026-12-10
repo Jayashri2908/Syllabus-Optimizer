@@ -1,5 +1,5 @@
 """Tests for validators"""
-import pytest
+
 from src.validation.syllabus_validator import SyllabusValidator
 from src.validation.nep_2020_validator import NEP2020Validator
 from src.validation.accreditation_checker import AccreditationChecker
@@ -47,8 +47,21 @@ class TestNEP2020Validator:
 
     def test_check_obe(self, sample_syllabus_data):
         validator = NEP2020Validator()
-        result = validator._check_obe(sample_syllabus_data)
+        # OBE compliance needs at least four course outcomes plus a CO-PO map.
+        short = dict(sample_syllabus_data, learning_outcomes=sample_syllabus_data["learning_outcomes"][:3])
+        assert validator._check_obe(short)["has_outcomes"] is False
+
+        full = dict(
+            sample_syllabus_data,
+            learning_outcomes=[
+                *sample_syllabus_data["learning_outcomes"],
+                {"code": "CO4", "description": "Evaluate model trade-offs", "bloom_level": "evaluate"},
+            ],
+        )
+        result = validator._check_obe(full)
         assert result["has_outcomes"] is True
+        assert result["has_mapping"] is True
+        assert result["compliant"] is True
 
 
 class TestAccreditationChecker:

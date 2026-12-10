@@ -1,6 +1,5 @@
 """Tests for ContentOptimizer"""
-import pytest
-from unittest.mock import MagicMock
+
 from src.optimization.content_optimizer import ContentOptimizer
 
 

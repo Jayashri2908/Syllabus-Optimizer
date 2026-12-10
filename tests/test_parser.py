@@ -1,5 +1,5 @@
 """Tests for SyllabusParser"""
-import pytest
+
 from src.analysis.syllabus_parser import SyllabusParser
 
 

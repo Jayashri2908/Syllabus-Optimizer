@@ -3,7 +3,7 @@ Content Optimizer for SCDO
 Uses AI (OpenRouter/Gemini) to provide actionable optimization suggestions
 """
 
-from typing import Dict, List, Any, Optional
+from typing import Dict, Any, Optional
 import logging
 import json
 import re
@@ -13,25 +13,22 @@ from ..ai.model_manager import ModelManager
 
 class ContentOptimizer:
     """Optimize syllabus content using AI with actionable recommendations"""
-    
+
     def __init__(self, model_manager: Optional[ModelManager] = None):
         self.logger = logging.getLogger(__name__)
         self.ai = model_manager or ModelManager()
-        
-    def optimize_full_syllabus(
-        self,
-        syllabus_data: Dict[str, Any]
-    ) -> Dict[str, Any]:
+
+    def optimize_full_syllabus(self, syllabus_data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Perform a COMPLETE optimization of the syllabus using a unified prompt.
         """
-        orig_units = syllabus_data.get('units', []) or []
+        orig_units = syllabus_data.get("units", []) or []
         unit_count = len(orig_units)
 
         system_prompt = """You are an expert curriculum designer and educational consultant with 20+ years of experience in higher education syllabus development, accreditation compliance, and learning outcome optimization.
 
 YOUR TASK: Perform a COMPLETE optimization of the provided syllabus. You have FULL AUTHORITY to:
-1. Rewrite all learning outcomes using proper Bloom's taxonomy verbs. 
+1. Rewrite all learning outcomes using proper Bloom's taxonomy verbs.
 2. Rearrange and restructure units for optimal learning progression (ensure prerequisite topics come first).
 3. Add modern, industry-relevant topics (2024-2026 trends).
 4. Remove redundant content and consolidate overlapping topics.
@@ -111,24 +108,24 @@ Please perform the complete optimization and return the structured JSON as reque
             response = self.ai.generate_json(
                 prompt=prompt,
                 system_prompt=system_prompt,
-                task_type='optimization',
+                task_type="optimization",
                 temperature=0.3,
                 max_tokens=4096,
                 top_p=0.85,
                 top_k=40,
                 frequency_penalty=0.2,
                 presence_penalty=0.1,
-                repetition_penalty=1.15
+                repetition_penalty=1.15,
             )
-            
+
             # Validate response structure
-            if not response or 'optimized_syllabus' not in response:
+            if not response or "optimized_syllabus" not in response:
                 self.logger.error("LLM returned invalid or empty response")
                 raise ValueError("Optimization failed: AI model returned an invalid response. Please try again.")
-            
+
             # Post-optimization validation
             self._validate_optimization(syllabus_data, response)
-            
+
             return response
         except Exception as e:
             self.logger.error(f"Unified optimization failed: {e}")
@@ -137,19 +134,21 @@ Please perform the complete optimization and return the structured JSON as reque
     def _validate_optimization(self, original: Dict[str, Any], optimized: Dict[str, Any]):
         """Validate teaching hours and maintain unit integrity"""
         try:
-            opt_syll = optimized.get('optimized_syllabus', {})
-            
+            opt_syll = optimized.get("optimized_syllabus", {})
+
             # 1. Validate hours
-            orig_units = original.get('units', [])
-            opt_units = opt_syll.get('units', [])
-            
-            orig_total_hours = sum(int(u.get('hours', 0) or 0) for u in orig_units)
-            opt_total_hours = sum(int(u.get('hours', 0) or 0) for u in opt_units)
-            
+            orig_units = original.get("units", [])
+            opt_units = opt_syll.get("units", [])
+
+            orig_total_hours = sum(int(u.get("hours", 0) or 0) for u in orig_units)
+            opt_total_hours = sum(int(u.get("hours", 0) or 0) for u in opt_units)
+
             if orig_total_hours > 0 and opt_total_hours != orig_total_hours:
-                self.logger.warning(f"Hour mismatch: original total={orig_total_hours}, optimized total={opt_total_hours}. AI rebalancing might have changed total hours.")
+                self.logger.warning(
+                    f"Hour mismatch: original total={orig_total_hours}, optimized total={opt_total_hours}. AI rebalancing might have changed total hours."
+                )
                 # We don't raise error, but we log it
-            
+
             # 2. Validate unit count
             if orig_units and len(opt_units) != len(orig_units):
                 self.logger.warning(
@@ -161,30 +160,29 @@ Please perform the complete optimization and return the structured JSON as reque
 
             # 3. Drop no-op change entries the model likes to invent
             #    (e.g. "Units: 5 -> 5", or identical before/after text).
-            changes = optimized.get('changes_summary')
+            changes = optimized.get("changes_summary")
             if isinstance(changes, list):
                 filtered = []
                 for change in changes:
                     if not isinstance(change, dict):
                         filtered.append(change)
                         continue
-                    aspect = str(change.get('aspect', '')).strip().lower()
-                    before = re.sub(r'\s+', ' ', str(change.get('original', ''))).strip().lower()
-                    after = re.sub(r'\s+', ' ', str(change.get('optimized', ''))).strip().lower()
+                    aspect = str(change.get("aspect", "")).strip().lower()
+                    before = re.sub(r"\s+", " ", str(change.get("original", ""))).strip().lower()
+                    after = re.sub(r"\s+", " ", str(change.get("optimized", ""))).strip().lower()
                     if before and before == after:
                         continue
-                    if aspect in ('units', 'unit count') and orig_units and len(opt_units) == len(orig_units):
+                    if aspect in ("units", "unit count") and orig_units and len(opt_units) == len(orig_units):
                         continue
                     filtered.append(change)
-                optimized['changes_summary'] = filtered
+                optimized["changes_summary"] = filtered
 
             # 3. Log industry relevance
             try:
-                score = int(optimized.get('industry_relevance_score', 0) or 0)
+                score = int(optimized.get("industry_relevance_score", 0) or 0)
             except (ValueError, TypeError):
                 score = 0
             self.logger.info(f"Industry Relevance Score for optimized syllabus: {score}/100")
-            
+
         except Exception as e:
             self.logger.warning(f"Optimization validation failed (non-critical): {e}")
-

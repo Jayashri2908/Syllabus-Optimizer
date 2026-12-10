@@ -1,21 +1,24 @@
 """Unified caching layer for SCDO (Redis + diskcache fallback)"""
+
 import os
 import json
 import hashlib
 import logging
-from typing import Any, Optional, Union
+from typing import Any, Optional
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 try:
     import redis
+
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
 
 try:
     import diskcache
+
     DISKCACHE_AVAILABLE = True
 except ImportError:
     DISKCACHE_AVAILABLE = False
@@ -44,7 +47,7 @@ class CacheManager:
         if DISKCACHE_AVAILABLE:
             try:
                 cache_dir.mkdir(parents=True, exist_ok=True)
-                self._disk = diskcache.Cache(str(cache_dir), size_limit=500*1024*1024)
+                self._disk = diskcache.Cache(str(cache_dir), size_limit=500 * 1024 * 1024)
                 self._backend = "disk"
                 logger.info(f"Disk cache initialized at {cache_dir}")
             except Exception as e:

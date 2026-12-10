@@ -12,6 +12,7 @@ from .base_model import BaseAIModel
 
 try:
     from openai import OpenAI
+
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
@@ -19,27 +20,27 @@ except ImportError:
 
 class OpenRouterModel(BaseAIModel):
     """OpenRouter - Unified access to MiMo-V2-Flash and other models"""
-    
+
     def __init__(self, config: dict = None):
         super().__init__(config)
-        self.api_key = os.getenv('OPENROUTER_API_KEY', self.config.get('api_key'))
+        self.api_key = os.getenv("OPENROUTER_API_KEY", self.config.get("api_key"))
         # Default to a currently-live free model
-        self.model_name = self.config.get('model', 'google/gemma-4-31b-it:free')
+        self.model_name = self.config.get("model", "google/gemma-4-31b-it:free")
         # Reasoning models spend the output budget on hidden thinking before
         # emitting JSON, which returned empty content (finish_reason=length).
         # Disable by default; set `reasoning: true` in config to opt back in.
-        self.reasoning_enabled = bool(self.config.get('reasoning', False))
+        self.reasoning_enabled = bool(self.config.get("reasoning", False))
         self.client = None
         # Set after the account-wide daily cap is hit, so subsequent sections
         # skip OpenRouter instead of failing again for every call.
         self._quota_blocked_until: Optional[datetime] = None
-        
+
         if self.api_key and OPENAI_AVAILABLE:
             self._initialize()
 
     def _model_candidates(self) -> list:
         """Ordered model slugs to try: primary first, then configured fallbacks."""
-        extras = self.config.get('fallback_models') or []
+        extras = self.config.get("fallback_models") or []
         if isinstance(extras, str):
             extras = [extras]
         candidates = []
@@ -56,7 +57,7 @@ class OpenRouterModel(BaseAIModel):
         so rotating to another fallback is pointless.
         """
         text = str(error)
-        return 'free-models-per-day' in text or 'openrouter_free_tier_daily' in text
+        return "free-models-per-day" in text or "openrouter_free_tier_daily" in text
 
     @staticmethod
     def _quota_reset_time(error) -> Optional[datetime]:
@@ -65,7 +66,7 @@ class OpenRouterModel(BaseAIModel):
         if not match:
             return None
         epoch = int(match.group(1))
-        if epoch > 10 ** 12:
+        if epoch > 10**12:
             epoch //= 1000
         try:
             return datetime.fromtimestamp(epoch)
@@ -77,20 +78,21 @@ class OpenRouterModel(BaseAIModel):
         reset = OpenRouterModel._quota_reset_time(error)
         when = f"; resets at {reset:%Y-%m-%d %H:%M}" if reset else ""
         return (
-            "OpenRouter free-model daily limit reached (50 requests/day)" + when +
-            ". Add $10 credits for 1000/day (https://openrouter.ai/settings/credits)"
+            "OpenRouter free-model daily limit reached (50 requests/day)"
+            + when
+            + ". Add $10 credits for 1000/day (https://openrouter.ai/settings/credits)"
             " or set GEMINI_API_KEY so the backend can fall back."
         )
 
     @staticmethod
     def _status_code(error) -> Optional[int]:
         """Best-effort HTTP status extraction from OpenAI/OpenRouter errors."""
-        for attr in ('status_code', 'http_status', 'code'):
+        for attr in ("status_code", "http_status", "code"):
             value = getattr(error, attr, None)
             if isinstance(value, int):
                 return value
         return None
-    
+
     def _initialize(self):
         """Initialize OpenRouter client"""
         try:
@@ -105,7 +107,7 @@ class OpenRouterModel(BaseAIModel):
         except Exception as e:
             self.logger.error(f"Failed to initialize OpenRouter: {e}")
             self.client = None
-    
+
     def generate(
         self,
         prompt: str,
@@ -116,26 +118,20 @@ class OpenRouterModel(BaseAIModel):
         top_k: Optional[int] = None,
         frequency_penalty: Optional[float] = None,
         presence_penalty: Optional[float] = None,
-        repetition_penalty: Optional[float] = None
+        repetition_penalty: Optional[float] = None,
     ) -> str:
         """Generate using OpenRouter (MiMo or other models)"""
         self.logger.info(f"OpenRouter: Generating with model '{self.model_name}'")
-        
+
         if not self.client:
             raise RuntimeError("OpenRouter client not initialized. Set OPENROUTER_API_KEY environment variable.")
-        
+
         # Build messages array
         messages = []
         if system_prompt:
-            messages.append({
-                "role": "system",
-                "content": system_prompt
-            })
-        messages.append({
-            "role": "user",
-            "content": prompt
-        })
-        
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
         # Prepare parameters
         api_params = {
             "model": self.model_name,
@@ -143,19 +139,24 @@ class OpenRouterModel(BaseAIModel):
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        
+
         # Add optional parameters if provided
-        if top_p is not None: api_params["top_p"] = top_p
-        if frequency_penalty is not None: api_params["frequency_penalty"] = frequency_penalty
-        if presence_penalty is not None: api_params["presence_penalty"] = presence_penalty
-        
+        if top_p is not None:
+            api_params["top_p"] = top_p
+        if frequency_penalty is not None:
+            api_params["frequency_penalty"] = frequency_penalty
+        if presence_penalty is not None:
+            api_params["presence_penalty"] = presence_penalty
+
         # OpenRouter specific/extra parameters can be passed in 'extra_body'
         extra_body = {}
-        if 'reasoning' in self.config:
+        if "reasoning" in self.config:
             extra_body["reasoning"] = {"enabled": self.reasoning_enabled}
-        if top_k is not None: extra_body["top_k"] = top_k
-        if repetition_penalty is not None: extra_body["repetition_penalty"] = repetition_penalty
-        
+        if top_k is not None:
+            extra_body["top_k"] = top_k
+        if repetition_penalty is not None:
+            extra_body["repetition_penalty"] = repetition_penalty
+
         if extra_body:
             api_params["extra_body"] = extra_body
 
@@ -172,35 +173,35 @@ class OpenRouterModel(BaseAIModel):
             try:
                 # Generate using OpenRouter
                 response = self.client.chat.completions.create(**api_params)
-                
+
                 # Validate response structure
                 if response is None:
                     raise RuntimeError("OpenRouter returned None response - API may be unavailable")
-                
-                if not hasattr(response, 'choices') or response.choices is None:
+
+                if not hasattr(response, "choices") or response.choices is None:
                     # Log the full response for debugging
                     self.logger.error(f"OpenRouter response has no choices: {response}")
                     raise RuntimeError("OpenRouter returned invalid response (no choices)")
-                
+
                 if len(response.choices) == 0:
                     raise RuntimeError("OpenRouter returned empty choices array")
-                
+
                 choice = response.choices[0]
-                if not hasattr(choice, 'message') or choice.message is None:
+                if not hasattr(choice, "message") or choice.message is None:
                     raise RuntimeError("OpenRouter choice has no message")
-                
+
                 content = choice.message.content
                 if content is None:
                     # Some models return None content with a finish_reason
-                    finish_reason = getattr(choice, 'finish_reason', 'unknown')
+                    finish_reason = getattr(choice, "finish_reason", "unknown")
                     self.logger.warning(f"OpenRouter returned None content, finish_reason: {finish_reason}")
                     raise RuntimeError(f"OpenRouter returned empty content (finish_reason: {finish_reason})")
-                
+
                 if model_name != self.model_name:
                     self.logger.info(f"OpenRouter switched to fallback model: {model_name}")
                     self.model_name = model_name
                 return content
-                
+
             except Exception as e:
                 last_error = e
 
@@ -210,9 +211,7 @@ class OpenRouterModel(BaseAIModel):
                     message = self._daily_quota_message(e)
                     self.logger.error(message)
                     # Stop retrying OpenRouter for the rest of this run.
-                    self._quota_blocked_until = (
-                        self._quota_reset_time(e) or datetime.now() + timedelta(minutes=30)
-                    )
+                    self._quota_blocked_until = self._quota_reset_time(e) or datetime.now() + timedelta(minutes=30)
                     raise RuntimeError(message) from e
 
                 status = self._status_code(e)
@@ -233,38 +232,37 @@ class OpenRouterModel(BaseAIModel):
                     )
                     continue
 
-                wait_time = (2 ** attempt) * 1  # 1s, 2s, 4s
+                wait_time = (2**attempt) * 1  # 1s, 2s, 4s
                 self.logger.warning(
-                    f"OpenRouter attempt {attempt + 1}/{max_attempts} failed: {e}. "
-                    f"Retrying in {wait_time}s..."
+                    f"OpenRouter attempt {attempt + 1}/{max_attempts} failed: {e}. " f"Retrying in {wait_time}s..."
                 )
                 time.sleep(wait_time)
-        
+
         self.logger.error(f"OpenRouter generation failed after {max_attempts} attempts: {last_error}")
         raise RuntimeError(f"OpenRouter failed after {max_attempts} attempts: {last_error}")
-    
+
     def is_available(self) -> bool:
         """Check if OpenRouter is available"""
         if self._quota_blocked_until is not None and datetime.now() < self._quota_blocked_until:
             return False
         return OPENAI_AVAILABLE and self.api_key is not None and self.client is not None
-    
+
     def get_model_info(self) -> dict:
         """Get model information"""
         # Determine model display info
         model_display = self.model_name
-        cost_info = 'FREE (OpenRouter)'
-        
-        if 'free' in self.model_name.lower():
-            cost_info = 'FREE (OpenRouter)'
+        cost_info = "FREE (OpenRouter)"
+
+        if "free" in self.model_name.lower():
+            cost_info = "FREE (OpenRouter)"
         else:
-            cost_info = 'Varies by model (check openrouter.ai/pricing)'
-        
+            cost_info = "Varies by model (check openrouter.ai/pricing)"
+
         return {
-            'name': 'OpenRouter',
-            'model': model_display,
-            'provider': 'OpenRouter / Nvidia',
-            'cost': cost_info,
-            'available': self.is_available(),
-            'strengths': 'Reasoning, coding, free access'
+            "name": "OpenRouter",
+            "model": model_display,
+            "provider": "OpenRouter / Nvidia",
+            "cost": cost_info,
+            "available": self.is_available(),
+            "strengths": "Reasoning, coding, free access",
         }

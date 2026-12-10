@@ -1,4 +1,5 @@
 """Notification manager for SCDO"""
+
 import os
 import logging
 from datetime import datetime
@@ -23,14 +24,16 @@ class NotificationManager:
         if user_id not in self._notifications:
             self._notifications[user_id] = []
 
-        self._notifications[user_id].append({
-            "id": notif_id,
-            "title": title,
-            "message": message,
-            "type": notification_type,
-            "read": False,
-            "created_at": datetime.utcnow(),
-        })
+        self._notifications[user_id].append(
+            {
+                "id": notif_id,
+                "title": title,
+                "message": message,
+                "type": notification_type,
+                "read": False,
+                "created_at": datetime.utcnow(),
+            }
+        )
         return notif_id
 
     def get_notifications(
@@ -59,11 +62,14 @@ class NotificationManager:
         return count
 
     def get_preferences(self, user_id: str) -> Dict[str, bool]:
-        return self._preferences.get(user_id, {
-            "email_on_complete": True,
-            "email_on_error": True,
-            "in_app_notifications": True,
-        })
+        return self._preferences.get(
+            user_id,
+            {
+                "email_on_complete": True,
+                "email_on_error": True,
+                "in_app_notifications": True,
+            },
+        )
 
     def update_preferences(self, user_id: str, prefs: Dict[str, bool]) -> bool:
         self._preferences[user_id] = prefs

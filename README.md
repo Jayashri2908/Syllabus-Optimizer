@@ -305,6 +305,7 @@ See [`DIRECTORY_MAP.md`](DIRECTORY_MAP.md) for a file-by-file reference.
 ## Development
 
 ```bash
+pip install -r requirements-dev.txt   # pinned lint/test tooling
 pytest tests/ -v --cov=src          # tests + coverage
 black src/ webapp/backend/ tests/   # format
 flake8 src/ webapp/backend/ tests/  # lint

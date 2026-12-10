@@ -1,4 +1,5 @@
 """Syllabus sharing and version history"""
+
 import uuid
 import logging
 from datetime import datetime, timedelta
@@ -76,12 +77,14 @@ class VersionManager:
         if syllabus_id not in self._versions:
             self._versions[syllabus_id] = []
 
-        self._versions[syllabus_id].append({
-            "version_id": version_id,
-            "syllabus_data": syllabus_data,
-            "change_summary": change_summary,
-            "created_at": datetime.utcnow(),
-        })
+        self._versions[syllabus_id].append(
+            {
+                "version_id": version_id,
+                "syllabus_data": syllabus_data,
+                "change_summary": change_summary,
+                "created_at": datetime.utcnow(),
+            }
+        )
         return version_id
 
     def get_versions(self, syllabus_id: str) -> List[Dict[str, Any]]:

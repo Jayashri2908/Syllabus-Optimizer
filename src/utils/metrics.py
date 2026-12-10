@@ -1,13 +1,12 @@
 """Prometheus metrics for SCDO"""
-import time
+
 import logging
-from typing import Optional
-from functools import wraps
 
 logger = logging.getLogger(__name__)
 
 try:
     from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
+
     PROMETHEUS_AVAILABLE = True
 except ImportError:
     PROMETHEUS_AVAILABLE = False
@@ -19,38 +18,15 @@ class Metrics:
         if not PROMETHEUS_AVAILABLE:
             return
 
-        self.request_count = Counter(
-            "scdo_requests_total",
-            "Total requests",
-            ["method", "endpoint", "status"]
-        )
+        self.request_count = Counter("scdo_requests_total", "Total requests", ["method", "endpoint", "status"])
         self.request_duration = Histogram(
-            "scdo_request_duration_seconds",
-            "Request duration in seconds",
-            ["method", "endpoint"]
+            "scdo_request_duration_seconds", "Request duration in seconds", ["method", "endpoint"]
         )
-        self.active_requests = Gauge(
-            "scdo_active_requests",
-            "Number of active requests"
-        )
-        self.ai_calls = Counter(
-            "scdo_ai_calls_total",
-            "Total AI model calls",
-            ["model", "status"]
-        )
-        self.ai_duration = Histogram(
-            "scdo_ai_call_duration_seconds",
-            "AI call duration in seconds",
-            ["model"]
-        )
-        self.cache_hits = Counter(
-            "scdo_cache_hits_total",
-            "Total cache hits"
-        )
-        self.cache_misses = Counter(
-            "scdo_cache_misses_total",
-            "Total cache misses"
-        )
+        self.active_requests = Gauge("scdo_active_requests", "Number of active requests")
+        self.ai_calls = Counter("scdo_ai_calls_total", "Total AI model calls", ["model", "status"])
+        self.ai_duration = Histogram("scdo_ai_call_duration_seconds", "AI call duration in seconds", ["model"])
+        self.cache_hits = Counter("scdo_cache_hits_total", "Total cache hits")
+        self.cache_misses = Counter("scdo_cache_misses_total", "Total cache misses")
 
     def record_request(self, method: str, endpoint: str, status: int, duration: float):
         if not PROMETHEUS_AVAILABLE:

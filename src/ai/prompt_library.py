@@ -3,26 +3,22 @@ Enhanced Prompt Library for SCDO
 Optimized prompts for all AI generation tasks
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 
 class PromptLibrary:
     """Centralized, optimized prompts for high-quality generation"""
-    
+
     @staticmethod
     def get_learning_outcome_prompt(
-        course_title: str,
-        course_level: str,
-        bloom_level: str,
-        domain_context: str,
-        keywords: List[str]
+        course_title: str, course_level: str, bloom_level: str, domain_context: str, keywords: List[str]
     ) -> Dict[str, str]:
         """
         Enhanced prompt for learning outcome generation (concise 1-2 lines)
-        
+
         Returns dict with 'system' and 'user' prompts
         """
-        
+
         system_prompt = f"""You are a {domain_context} curriculum expert writing CONCISE learning outcomes.
 
 CRITICAL: Generate outcomes in 1-2 LINES ONLY (15-25 words max).
@@ -50,11 +46,8 @@ Topics: {', '.join(keywords[:4])}
 Generate ONE {bloom_level}-level learning outcome in 1-2 LINES ONLY (15-25 words max).
 Start with a Bloom's verb, be specific but BRIEF."""
 
-        return {
-            "system": system_prompt,
-            "user": user_prompt
-        }
-    
+        return {"system": system_prompt, "user": user_prompt}
+
     @staticmethod
     def get_unit_generation_prompt(
         course_title: str,
@@ -64,19 +57,18 @@ Start with a Bloom's verb, be specific but BRIEF."""
         keywords: List[str],
         domain_tools: List[str],
         applications: List[str],
-        hours_per_unit: int
+        hours_per_unit: int,
     ) -> Dict[str, str]:
         """Enhanced prompt for unit generation - university syllabus format with concise topics"""
-        
+
         prev_summary = ""
         if previous_units:
-            prev_summary = "Previous units covered: " + ", ".join([
-                f"Unit {u['unit_number']}: {u['title']}"
-                for u in previous_units
-            ])
+            prev_summary = "Previous units covered: " + ", ".join(
+                [f"Unit {u['unit_number']}: {u['title']}" for u in previous_units]
+            )
         else:
             prev_summary = "This is the first unit"
-        
+
         # Determine unit type based on position
         if unit_number == 1:
             unit_focus = "Foundation - introduce core concepts"
@@ -86,8 +78,8 @@ Start with a Bloom's verb, be specific but BRIEF."""
             unit_focus = "Core - essential techniques"
         else:
             unit_focus = "Intermediate - building complexity"
-        
-        system_prompt = f"""You are a curriculum expert creating a CONCISE university-level syllabus.
+
+        system_prompt = """You are a curriculum expert creating a CONCISE university-level syllabus.
 
 CRITICAL: Generate SHORT topic names (3-8 words each) that use the subject keywords.
 
@@ -143,11 +135,8 @@ Unit {unit_number}: [Title using keywords]
 
 Be specific to the subject matter using the keywords provided."""
 
-        return {
-            "system": system_prompt,
-            "user": user_prompt
-        }
-    
+        return {"system": system_prompt, "user": user_prompt}
+
     @staticmethod
     def get_course_overview_prompt(
         course_title: str,
@@ -156,14 +145,16 @@ Be specific to the subject matter using the keywords provided."""
         applications: List[str],
         careers: List[str],
         program: str = "",
-        year: str = ""
+        year: str = "",
     ) -> Dict[str, str]:
         """Enhanced prompt for course overview (4-5 lines)"""
-        
+
         program_context = ""
         if program or year:
-            program_context = f"\nProgram Context: {program} - {year}" if program and year else f"\nProgram: {program or year}"
-        
+            program_context = (
+                f"\nProgram Context: {program} - {year}" if program and year else f"\nProgram: {program or year}"
+            )
+
         system_prompt = f"""You are a {domain} education expert writing concise course descriptions.
 
 Write a BRIEF course overview in EXACTLY 4-5 lines (60-80 words) that covers:
@@ -197,11 +188,8 @@ Write a CONCISE course overview in EXACTLY 4-5 lines (60-80 words) covering:
 
 Keep it brief but impactful. Maximum 4-5 lines."""
 
-        return {
-            "system": system_prompt,
-            "user": user_prompt
-        }
-    
+        return {"system": system_prompt, "user": user_prompt}
+
     @staticmethod
     def get_objectives_prompt(
         course_title: str,
@@ -209,10 +197,10 @@ Keep it brief but impactful. Maximum 4-5 lines."""
         domain: str,
         course_level: str,
         tools: List[str],
-        applications: List[str]
+        applications: List[str],
     ) -> Dict[str, str]:
         """Enhanced prompt for course objectives (concise 1-2 lines each)"""
-        
+
         system_prompt = f"""You are a {domain} curriculum expert writing CONCISE course objectives.
 
 CRITICAL: Each objective must be 1-2 LINES ONLY (10-20 words max).
@@ -240,20 +228,12 @@ Generate 5 CONCISE course objectives (1-2 lines each, 10-20 words max).
 Start each with action verb (Develop, Master, Build, Design, Implement).
 Be brief but specific."""
 
-        return {
-            "system": system_prompt,
-            "user": user_prompt
-        }
-    
+        return {"system": system_prompt, "user": user_prompt}
+
     @staticmethod
-    def get_references_prompt(
-        course_title: str,
-        keywords: List[str],
-        course_level: str,
-        domain: str
-    ) -> Dict[str, str]:
+    def get_references_prompt(course_title: str, keywords: List[str], course_level: str, domain: str) -> Dict[str, str]:
         """Enhanced prompt for reference materials"""
-        
+
         system_prompt = f"""You are an academic librarian and {domain} subject matter expert.
 
 Suggest REAL, authoritative, well-known resources that actually exist.
@@ -307,22 +287,19 @@ Suggest specific, real resources organized as:
 1. TEXTBOOKS (3-4 books):
    - Include author names and publishers
    - Mix of foundational and advanced
-   
+
 2. REFERENCE BOOKS (2-3):
    - Specialized or advanced resources
    - Include full citation
-   
+
 3. ONLINE COURSES (3-4):
    - Coursera, edX, Udemy, MIT OCW
    - Include instructor/institution
-   
+
 4. WEBSITES/DOCUMENTATION (2-3):
    - Official documentation
    - Reputable tutorials or resources
 
 Only suggest resources you are CERTAIN exist. Be specific with titles, authors, and platforms."""
 
-        return {
-            "system": system_prompt,
-            "user": user_prompt
-        }
+        return {"system": system_prompt, "user": user_prompt}

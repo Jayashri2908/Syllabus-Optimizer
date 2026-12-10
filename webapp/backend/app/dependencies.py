@@ -1,5 +1,5 @@
-from fastapi import Request, HTTPException, Depends
-from typing import Any, Optional
+from fastapi import Request, HTTPException
+from typing import Any
 import os
 import secrets
 import hashlib
@@ -64,8 +64,7 @@ async def verify_api_key(request: Request):
     if not secrets.compare_digest(key, API_KEY):
         logger.warning(f"Invalid API key attempt from {request.client.host if request.client else 'unknown'}")
         raise HTTPException(
-            status_code=401,
-            detail="Invalid or missing API key. Set X-API-Key header or api_key query param."
+            status_code=401, detail="Invalid or missing API key. Set X-API-Key header or api_key query param."
         )
 
 
@@ -76,16 +75,13 @@ async def rate_limit(request: Request):
     if client_ip not in _rate_limit_store:
         _rate_limit_store[client_ip] = []
 
-    _rate_limit_store[client_ip] = [
-        t for t in _rate_limit_store[client_ip]
-        if now - t < RATE_LIMIT_WINDOW
-    ]
+    _rate_limit_store[client_ip] = [t for t in _rate_limit_store[client_ip] if now - t < RATE_LIMIT_WINDOW]
 
     if len(_rate_limit_store[client_ip]) >= RATE_LIMIT_REQUESTS:
         logger.warning(f"Rate limit exceeded for {client_ip}")
         raise HTTPException(
             status_code=429,
-            detail=f"Rate limit exceeded. Max {RATE_LIMIT_REQUESTS} requests per {RATE_LIMIT_WINDOW} seconds."
+            detail=f"Rate limit exceeded. Max {RATE_LIMIT_REQUESTS} requests per {RATE_LIMIT_WINDOW} seconds.",
         )
 
     _rate_limit_store[client_ip].append(now)
@@ -93,19 +89,17 @@ async def rate_limit(request: Request):
 
 def sanitize_filename(filename: str) -> str:
     import re
-    safe = re.sub(r'[^\w\s\-.]', '_', filename)
-    safe = safe.strip('.')
-    if not safe or safe.startswith('.') or '..' in safe:
+
+    safe = re.sub(r"[^\w\s\-.]", "_", filename)
+    safe = safe.strip(".")
+    if not safe or safe.startswith(".") or ".." in safe:
         raise HTTPException(status_code=400, detail="Invalid filename")
     return safe
 
 
 def validate_file_content(content: bytes, max_size: int = MAX_UPLOAD_SIZE) -> None:
     if len(content) > max_size:
-        raise HTTPException(
-            status_code=413,
-            detail=f"File too large. Maximum size: {max_size // (1024*1024)} MB"
-        )
+        raise HTTPException(status_code=413, detail=f"File too large. Maximum size: {max_size // (1024*1024)} MB")
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Empty file")
 

@@ -1,4 +1,5 @@
 """Data access layer for SCDO"""
+
 import uuid
 import logging
 from datetime import datetime
@@ -60,7 +61,10 @@ class SyllabusRepository:
         try:
             db = SessionLocal()
             entries = db.query(SyllabusModel).order_by(SyllabusModel.created_at.desc()).limit(limit).all()
-            return [{"id": e.id, "course_title": e.course_title, "course_code": e.course_code, "created_at": e.created_at} for e in entries]
+            return [
+                {"id": e.id, "course_title": e.course_title, "course_code": e.course_code, "created_at": e.created_at}
+                for e in entries
+            ]
         except Exception as e:
             logger.error(f"Failed to list syllabi: {e}")
             return []

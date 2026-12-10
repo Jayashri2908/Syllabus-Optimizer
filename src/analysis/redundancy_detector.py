@@ -27,8 +27,8 @@ class RedundancyDetector:
         Returns:
             Redundancy analysis report
         """
-        units = syllabus_data.get('units', [])
-        outcomes = syllabus_data.get('learning_outcomes', [])
+        units = syllabus_data.get("units", [])
+        outcomes = syllabus_data.get("learning_outcomes", [])
 
         redundant_pairs = []
         unit_pairs_checked = 0
@@ -40,16 +40,18 @@ class RedundancyDetector:
                 unit_pairs_checked += 1
                 similarity = self._compute_similarity(unit_texts[i][1], unit_texts[j][1])
                 if similarity >= self.similarity_threshold:
-                    redundant_pairs.append({
-                        'unit_1': unit_texts[i][0],
-                        'unit_2': unit_texts[j][0],
-                        'similarity': round(similarity, 3),
-                        'severity': 'high' if similarity >= 0.7 else 'medium',
-                        'description': (
-                            f"Significant overlap between {unit_texts[i][0]} and "
-                            f"{unit_texts[j][0]} (similarity: {similarity:.0%})"
-                        ),
-                    })
+                    redundant_pairs.append(
+                        {
+                            "unit_1": unit_texts[i][0],
+                            "unit_2": unit_texts[j][0],
+                            "similarity": round(similarity, 3),
+                            "severity": "high" if similarity >= 0.7 else "medium",
+                            "description": (
+                                f"Significant overlap between {unit_texts[i][0]} and "
+                                f"{unit_texts[j][0]} (similarity: {similarity:.0%})"
+                            ),
+                        }
+                    )
 
         # Check for duplicate learning outcomes
         duplicate_outcomes = self._find_duplicate_outcomes(outcomes)
@@ -58,11 +60,11 @@ class RedundancyDetector:
         overlap_score = self._calculate_overlap_score(redundant_pairs, len(units))
 
         return {
-            'redundant_pairs': redundant_pairs,
-            'duplicate_outcomes': duplicate_outcomes,
-            'overlap_score': overlap_score,
-            'unit_pairs_checked': unit_pairs_checked,
-            'total_redundancies': len(redundant_pairs) + len(duplicate_outcomes),
+            "redundant_pairs": redundant_pairs,
+            "duplicate_outcomes": duplicate_outcomes,
+            "overlap_score": overlap_score,
+            "unit_pairs_checked": unit_pairs_checked,
+            "total_redundancies": len(redundant_pairs) + len(duplicate_outcomes),
         }
 
     def _extract_unit_texts(self, units: List[Dict[str, Any]]) -> List[Tuple[str, str]]:
@@ -74,23 +76,23 @@ class RedundancyDetector:
         """
         result = []
         for idx, unit in enumerate(units, 1):
-            label = unit.get('title', f'Unit {idx}')
+            label = unit.get("title", f"Unit {idx}")
             parts = []
 
-            title = unit.get('title', '')
+            title = unit.get("title", "")
             if title:
                 parts.append(title)
 
-            topics = unit.get('topics', [])
+            topics = unit.get("topics", [])
             for topic in topics:
                 if isinstance(topic, str):
                     parts.append(topic)
                 elif isinstance(topic, dict):
-                    parts.append(topic.get('title', '') or topic.get('name', ''))
-                    subtopics = topic.get('subtopics', [])
-                    parts.extend(st if isinstance(st, str) else st.get('title', '') for st in subtopics)
+                    parts.append(topic.get("title", "") or topic.get("name", ""))
+                    subtopics = topic.get("subtopics", [])
+                    parts.extend(st if isinstance(st, str) else st.get("title", "") for st in subtopics)
 
-            combined = ' '.join(parts)
+            combined = " ".join(parts)
             result.append((label, combined))
 
         return result
@@ -118,9 +120,7 @@ class RedundancyDetector:
         # Jaccard similarity
         return len(intersection) / len(union) if union else 0.0
 
-    def _find_duplicate_outcomes(
-        self, outcomes: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def _find_duplicate_outcomes(self, outcomes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
         Find duplicate or highly similar learning outcomes
 
@@ -131,24 +131,24 @@ class RedundancyDetector:
         descriptions = []
 
         for outcome in outcomes:
-            desc = outcome.get('description', '') if isinstance(outcome, dict) else str(outcome)
+            desc = outcome.get("description", "") if isinstance(outcome, dict) else str(outcome)
             descriptions.append(desc)
 
         for i in range(len(descriptions)):
             for j in range(i + 1, len(descriptions)):
                 similarity = self._compute_similarity(descriptions[i], descriptions[j])
                 if similarity >= self.similarity_threshold:
-                    duplicates.append({
-                        'outcome_1': descriptions[i][:80],
-                        'outcome_2': descriptions[j][:80],
-                        'similarity': round(similarity, 3),
-                    })
+                    duplicates.append(
+                        {
+                            "outcome_1": descriptions[i][:80],
+                            "outcome_2": descriptions[j][:80],
+                            "similarity": round(similarity, 3),
+                        }
+                    )
 
         return duplicates
 
-    def _calculate_overlap_score(
-        self, redundant_pairs: List[Dict[str, Any]], total_units: int
-    ) -> float:
+    def _calculate_overlap_score(self, redundant_pairs: List[Dict[str, Any]], total_units: int) -> float:
         """
         Calculate an overall overlap score for the syllabus
 
@@ -160,7 +160,5 @@ class RedundancyDetector:
 
         max_possible_pairs = total_units * (total_units - 1) / 2
         # Weight high-severity pairs more
-        weighted_count = sum(
-            1.5 if p.get('severity') == 'high' else 1.0 for p in redundant_pairs
-        )
+        weighted_count = sum(1.5 if p.get("severity") == "high" else 1.0 for p in redundant_pairs)
         return min(1.0, round(weighted_count / max_possible_pairs, 3))

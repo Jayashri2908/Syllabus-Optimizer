@@ -1,8 +1,8 @@
 """Batch export functionality for SCDO"""
+
 import os
 import logging
-import tempfile
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 logger = logging.getLogger(__name__)
@@ -53,14 +53,17 @@ class BatchExporter:
         try:
             if format == "pdf":
                 from src.export.pdf_exporter import PDFExporter
+
                 exporter = PDFExporter()
                 return exporter.export(syllabus_data, output_path)
             elif format == "excel":
                 from src.export.excel_exporter import ExcelExporter
+
                 exporter = ExcelExporter()
                 return exporter.export_complete_syllabus(syllabus_data, output_path)
             elif format == "json":
                 from src.export.json_exporter import JSONExporter
+
                 exporter = JSONExporter()
                 return exporter.export(syllabus_data, output_path)
             else:

@@ -35,11 +35,7 @@ def _get_model_manager(comps: Components):
 
 @router.get("/")
 async def root():
-    return {
-        "message": "Syllabus and Curriculum Design Optimizer API",
-        "version": "1.0.0",
-        "status": "operational"
-    }
+    return {"message": "Syllabus and Curriculum Design Optimizer API", "version": "1.0.0", "status": "operational"}
 
 
 @router.get("/health")
@@ -56,11 +52,12 @@ async def health_check(comps: Components = Depends(get_components)):
 
     try:
         from src.rag.vector_store import VectorStore
+
         vs = VectorStore()
         count = vs.collection.count()
         result["chromadb"] = "connected" if count >= 0 else "error"
         result["chromadb_documents"] = count
-    except Exception as e:
+    except Exception:
         result["chromadb"] = "unavailable"
         result["status"] = "degraded"
 
@@ -91,12 +88,14 @@ async def list_models(comps: Components = Depends(get_components)):
         manager = _get_model_manager(comps)
         for key, model in manager.models.items():
             info = model.get_model_info()
-            data.append({
-                "id": info.get("model", key),
-                "object": "model",
-                "created": 0,
-                "owned_by": key,
-            })
+            data.append(
+                {
+                    "id": info.get("model", key),
+                    "object": "model",
+                    "created": 0,
+                    "owned_by": key,
+                }
+            )
     except Exception:
         pass
 

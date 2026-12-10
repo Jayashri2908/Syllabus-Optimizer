@@ -1,9 +1,10 @@
 """Structured JSON logging for SCDO"""
+
 import json
 import logging
 import sys
 from datetime import datetime
-from typing import Any, Optional
+from typing import Optional
 
 
 class JSONFormatter(logging.Formatter):
@@ -40,8 +41,8 @@ def setup_structured_logger(
     if logger.handlers:
         return logger
 
-    formatter = JSONFormatter() if json_format else logging.Formatter(
-        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    formatter = (
+        JSONFormatter() if json_format else logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     )
 
     console_handler = logging.StreamHandler(sys.stdout)
@@ -52,9 +53,10 @@ def setup_structured_logger(
     if log_file:
         from pathlib import Path
         from logging.handlers import RotatingFileHandler
+
         log_path = Path(log_file)
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        file_handler = RotatingFileHandler(log_file, maxBytes=10*1024*1024, backupCount=5)
+        file_handler = RotatingFileHandler(log_file, maxBytes=10 * 1024 * 1024, backupCount=5)
         file_handler.setLevel(level)
         file_handler.setFormatter(formatter)
         logger.addHandler(file_handler)

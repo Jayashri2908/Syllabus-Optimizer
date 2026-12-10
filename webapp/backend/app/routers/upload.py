@@ -1,5 +1,4 @@
 from fastapi import APIRouter, File, UploadFile, HTTPException, Depends
-from typing import Dict, Any
 from pathlib import Path
 import tempfile
 import os
@@ -17,7 +16,9 @@ router = APIRouter(dependencies=[Depends(verify_api_key)])
 def _http_from_parse_error(exc: Exception, default_detail: str, default_status: int = 422) -> HTTPException:
     """Map a parser exception to a user-facing HTTPException with a helpful message."""
     if isinstance(exc, PDFParsingError):
-        return HTTPException(status_code=400, detail=f"This PDF cannot be parsed: {exc}. Please re-export or upload the original.")
+        return HTTPException(
+            status_code=400, detail=f"This PDF cannot be parsed: {exc}. Please re-export or upload the original."
+        )
     if isinstance(exc, NoTextExtractedError):
         return HTTPException(
             status_code=422,
@@ -41,33 +42,31 @@ async def upload_syllabus(file: UploadFile = File(...), comps=Depends(get_compon
     """
     try:
         # Validate file type
-        allowed_extensions = ['.pdf', '.docx', '.txt']
+        allowed_extensions = [".pdf", ".docx", ".txt"]
         file_ext = Path(file.filename).suffix.lower()
 
         if file_ext not in allowed_extensions:
             raise HTTPException(
-                status_code=400,
-                detail=f"Unsupported file type. Allowed: {', '.join(allowed_extensions)}"
+                status_code=400, detail=f"Unsupported file type. Allowed: {', '.join(allowed_extensions)}"
             )
 
         # Sanitize filename
-        safe_filename = re.sub(r'[^\w\s\-.]', '_', Path(file.filename).stem) + file_ext
+        safe_filename = re.sub(r"[^\w\s\-.]", "_", Path(file.filename).stem) + file_ext
 
         # Read and validate size
         content = await file.read()
         if len(content) > MAX_UPLOAD_SIZE:
             raise HTTPException(
-                status_code=413,
-                detail=f"File too large. Maximum size: {MAX_UPLOAD_SIZE // (1024*1024)} MB"
+                status_code=413, detail=f"File too large. Maximum size: {MAX_UPLOAD_SIZE // (1024*1024)} MB"
             )
 
         # Save temporarily
         if not comps.local_storage:
-             with tempfile.NamedTemporaryFile(delete=False, suffix=file_ext) as tmp_file:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=file_ext) as tmp_file:
                 tmp_file.write(content)
                 tmp_path = tmp_file.name
         else:
-             tmp_path = await comps.local_storage.save_upload(file, content=content, filename=safe_filename)
+            tmp_path = await comps.local_storage.save_upload(file, content=content, filename=safe_filename)
 
         try:
             if not comps.parser:
@@ -114,24 +113,22 @@ async def upload_and_analyze(file: UploadFile = File(...), comps=Depends(get_com
     """
     try:
         # Validate file type
-        allowed_extensions = ['.pdf', '.docx', '.txt']
+        allowed_extensions = [".pdf", ".docx", ".txt"]
         file_ext = Path(file.filename).suffix.lower()
 
         if file_ext not in allowed_extensions:
             raise HTTPException(
-                status_code=400,
-                detail=f"Unsupported file type. Allowed: {', '.join(allowed_extensions)}"
+                status_code=400, detail=f"Unsupported file type. Allowed: {', '.join(allowed_extensions)}"
             )
 
         # Sanitize filename
-        safe_filename = re.sub(r'[^\w\s\-.]', '_', Path(file.filename).stem) + file_ext
+        safe_filename = re.sub(r"[^\w\s\-.]", "_", Path(file.filename).stem) + file_ext
 
         # Read and validate size
         content = await file.read()
         if len(content) > MAX_UPLOAD_SIZE:
             raise HTTPException(
-                status_code=413,
-                detail=f"File too large. Maximum size: {MAX_UPLOAD_SIZE // (1024*1024)} MB"
+                status_code=413, detail=f"File too large. Maximum size: {MAX_UPLOAD_SIZE // (1024*1024)} MB"
             )
 
         # Save temporarily
@@ -161,7 +158,7 @@ async def upload_and_analyze(file: UploadFile = File(...), comps=Depends(get_com
             )
 
             # 2. Analyze (with cache check)
-            course_title = syllabus_data.get('course_title', 'Unknown')
+            course_title = syllabus_data.get("course_title", "Unknown")
             analysis = None
             cache_hit = False
 

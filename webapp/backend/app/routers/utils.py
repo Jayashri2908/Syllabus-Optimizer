@@ -21,10 +21,7 @@ async def extract_outcomes(request: ExtractOutcomesRequest, comps=Depends(get_co
     """Extract learning outcomes from text"""
     try:
         outcomes = comps.outcome_extractor.extract_outcomes(request.text)
-        return {
-            "success": True,
-            "outcomes": outcomes
-        }
+        return {"success": True, "outcomes": outcomes}
     except Exception as e:
         logger.error(f"Outcome extraction failed: {e}")
         raise HTTPException(status_code=500, detail="Outcome extraction failed")
@@ -35,10 +32,7 @@ async def validate_outcome(request: ValidateOutcomeRequest, comps=Depends(get_co
     """Validate a learning outcome"""
     try:
         validation = comps.outcome_extractor.validate_outcome(request.outcome)
-        return {
-            "success": True,
-            "validation": validation
-        }
+        return {"success": True, "validation": validation}
     except Exception as e:
         logger.error(f"Validation failed: {e}")
         raise HTTPException(status_code=500, detail="Outcome validation failed")

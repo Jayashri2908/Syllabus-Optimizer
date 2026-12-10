@@ -26,24 +26,22 @@ class ContentAnalyzer:
         Returns:
             Content quality analysis report
         """
-        units = syllabus_data.get('units', [])
-        outcomes = syllabus_data.get('learning_outcomes', [])
+        units = syllabus_data.get("units", [])
+        outcomes = syllabus_data.get("learning_outcomes", [])
 
         depth_score = self._assess_depth(units)
         breadth_score = self._assess_breadth(units, outcomes)
         alignment_score = self._assess_alignment(units, outcomes)
         issues = self._identify_issues(syllabus_data)
 
-        overall_score = round(
-            (depth_score + breadth_score + alignment_score) / 3, 2
-        )
+        overall_score = round((depth_score + breadth_score + alignment_score) / 3, 2)
 
         return {
-            'depth_score': depth_score,
-            'breadth_score': breadth_score,
-            'alignment_score': alignment_score,
-            'overall_score': overall_score,
-            'issues': issues,
+            "depth_score": depth_score,
+            "breadth_score": breadth_score,
+            "alignment_score": alignment_score,
+            "overall_score": overall_score,
+            "issues": issues,
         }
 
     def _assess_depth(self, units: List[Dict[str, Any]]) -> float:
@@ -59,18 +57,15 @@ class ContentAnalyzer:
         scores = []
         for unit in units:
             score = 0.0
-            topics = unit.get('topics', [])
-            hours = unit.get('hours', 0)
+            topics = unit.get("topics", [])
+            hours = unit.get("hours", 0)
 
             # Topics present
             if topics:
                 score += 0.3
 
             # Subtopics indicate depth
-            has_subtopics = any(
-                isinstance(t, dict) and t.get('subtopics')
-                for t in topics
-            )
+            has_subtopics = any(isinstance(t, dict) and t.get("subtopics") for t in topics)
             if has_subtopics:
                 score += 0.3
 
@@ -81,9 +76,7 @@ class ContentAnalyzer:
                 score += 0.1
 
             # Detailed descriptions
-            descriptions = [
-                t.get('description', '') for t in topics if isinstance(t, dict)
-            ]
+            descriptions = [t.get("description", "") for t in topics if isinstance(t, dict)]
             if any(len(d) > 50 for d in descriptions):
                 score += 0.2
 
@@ -91,9 +84,7 @@ class ContentAnalyzer:
 
         return round(sum(scores) / len(scores), 2) if scores else 0.0
 
-    def _assess_breadth(
-        self, units: List[Dict[str, Any]], outcomes: List[Any]
-    ) -> float:
+    def _assess_breadth(self, units: List[Dict[str, Any]], outcomes: List[Any]) -> float:
         """
         Assess content breadth across Bloom's taxonomy levels
 
@@ -107,19 +98,17 @@ class ContentAnalyzer:
         levels_found = set()
         for outcome in outcomes:
             if isinstance(outcome, dict):
-                text = outcome.get('description', '')
+                text = outcome.get("description", "")
             else:
                 text = str(outcome)
             level = self.text_processor.classify_bloom_level(text)
-            if level != 'unknown':
+            if level != "unknown":
                 levels_found.add(level)
 
         # Ideal: at least 3 different Bloom's levels
         return min(1.0, round(len(levels_found) / 3, 2))
 
-    def _assess_alignment(
-        self, units: List[Dict[str, Any]], outcomes: List[Any]
-    ) -> float:
+    def _assess_alignment(self, units: List[Dict[str, Any]], outcomes: List[Any]) -> float:
         """
         Assess alignment between outcomes and unit content
 
@@ -145,14 +134,9 @@ class ContentAnalyzer:
             ratio_score = max(0.0, expected_max / outcome_count) if outcome_count else 0.0
 
         # Check keyword overlap between outcomes and unit topics
-        outcome_text = ' '.join(
-            o.get('description', '') if isinstance(o, dict) else str(o)
-            for o in outcomes
-        )
-        unit_text = ' '.join(
-            t.get('title', '') if isinstance(t, dict) else str(t)
-            for u in units
-            for t in u.get('topics', [])
+        outcome_text = " ".join(o.get("description", "") if isinstance(o, dict) else str(o) for o in outcomes)
+        unit_text = " ".join(
+            t.get("title", "") if isinstance(t, dict) else str(t) for u in units for t in u.get("topics", [])
         )
 
         outcome_kw = set(self.text_processor.extract_keywords(outcome_text, top_n=15))
@@ -174,25 +158,29 @@ class ContentAnalyzer:
             List of issue dicts with type, severity, and description
         """
         issues = []
-        units = syllabus_data.get('units', [])
+        units = syllabus_data.get("units", [])
 
         for idx, unit in enumerate(units, 1):
-            topics = unit.get('topics', [])
+            topics = unit.get("topics", [])
             if not topics:
-                issues.append({
-                    'type': 'empty_unit',
-                    'severity': 'high',
-                    'unit': f'Unit {idx}',
-                    'description': f'Unit {idx} has no topics defined',
-                })
+                issues.append(
+                    {
+                        "type": "empty_unit",
+                        "severity": "high",
+                        "unit": f"Unit {idx}",
+                        "description": f"Unit {idx} has no topics defined",
+                    }
+                )
 
-            hours = unit.get('hours', 0)
+            hours = unit.get("hours", 0)
             if hours and topics and hours / max(len(topics), 1) < 1:
-                issues.append({
-                    'type': 'insufficient_hours',
-                    'severity': 'medium',
-                    'unit': f'Unit {idx}',
-                    'description': f'Unit {idx} has insufficient hours for the number of topics',
-                })
+                issues.append(
+                    {
+                        "type": "insufficient_hours",
+                        "severity": "medium",
+                        "unit": f"Unit {idx}",
+                        "description": f"Unit {idx} has insufficient hours for the number of topics",
+                    }
+                )
 
         return issues

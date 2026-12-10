@@ -31,21 +31,21 @@ class LessonPlanExtractor:
         lessons_per_unit = {}
 
         for idx, unit in enumerate(units, 1):
-            unit_label = unit.get('title', f'Unit {idx}')
+            unit_label = unit.get("title", f"Unit {idx}")
             unit_num = str(idx)
 
             # Check for hours
-            hours = unit.get('hours')
+            hours = unit.get("hours")
             if not hours or hours == 0:
                 units_without_hours.append(unit_label)
 
             # Check for teaching methods
-            methods = unit.get('teaching_methods') or unit.get('pedagogy')
+            methods = unit.get("teaching_methods") or unit.get("pedagogy")
             if not methods:
                 units_without_methods.append(unit_label)
 
             # Estimate lesson count from topics
-            topics = unit.get('topics', [])
+            topics = unit.get("topics", [])
             lesson_count = self._estimate_lesson_count(unit, topics)
             lessons_per_unit[unit_num] = lesson_count
 
@@ -54,14 +54,14 @@ class LessonPlanExtractor:
         avg_lessons = total_lessons / len(units) if units else 0
 
         return {
-            'units_without_hours': units_without_hours,
-            'units_without_methods': units_without_methods,
-            'lesson_distribution': {
-                'lessons_per_unit': lessons_per_unit,
-                'total_lessons': total_lessons,
-                'average_per_unit': round(avg_lessons, 1),
+            "units_without_hours": units_without_hours,
+            "units_without_methods": units_without_methods,
+            "lesson_distribution": {
+                "lessons_per_unit": lessons_per_unit,
+                "total_lessons": total_lessons,
+                "average_per_unit": round(avg_lessons, 1),
             },
-            'total_units': len(units),
+            "total_units": len(units),
         }
 
     def _estimate_lesson_count(self, unit: Dict[str, Any], topics: List[Any]) -> int:
@@ -75,10 +75,10 @@ class LessonPlanExtractor:
         Returns:
             Estimated lesson count
         """
-        hours = unit.get('hours', 0)
+        hours = unit.get("hours", 0)
 
         # If we have explicit lesson plans, count them
-        lesson_plans = unit.get('lesson_plans', [])
+        lesson_plans = unit.get("lesson_plans", [])
         if lesson_plans:
             return len(lesson_plans)
 

@@ -1,16 +1,17 @@
 """Database models and session management for SCDO"""
+
 import os
 import logging
-from typing import Optional, Generator
-from contextlib import contextmanager
+from typing import Generator
 
 logger = logging.getLogger(__name__)
 
 try:
-    from sqlalchemy import create_engine, Column, String, Integer, DateTime, Text, Float, JSON
+    from sqlalchemy import create_engine, Column, String, DateTime, JSON
     from sqlalchemy.ext.declarative import declarative_base
     from sqlalchemy.orm import sessionmaker, Session
     from sqlalchemy.pool import QueuePool
+
     SQLALCHEMY_AVAILABLE = True
 except ImportError:
     SQLALCHEMY_AVAILABLE = False
@@ -62,7 +63,9 @@ if SQLALCHEMY_AVAILABLE:
     def init_db():
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables created")
+
 else:
+
     def get_db():
         yield None
 

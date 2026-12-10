@@ -1,0 +1,20 @@
+[flake8]
+max-line-length = 120
+# E203 and W503 are the two pycodestyle rules that conflict with Black;
+# the rest of pycodestyle's defaults stay active.
+extend-ignore = E203, W503, E501
+exclude =
+    .git,
+    __pycache__,
+    venv,
+    .venv,
+    build,
+    dist,
+    node_modules,
+    .pytest_cache
+per-file-ignores =
+    # These entry points adjust sys.path before importing the app package.
+    webapp/backend/main.py: E402
+    webapp/backend/app/main.py: E402
+    webapp/backend/app/dependencies.py: E402
+    tests/*.py: E402

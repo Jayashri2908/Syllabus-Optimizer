@@ -11,6 +11,7 @@ from .base_model import BaseAIModel
 try:
     from google import genai
     from google.genai import types as genai_types
+
     GEMINI_AVAILABLE = True
 except ImportError:
     GEMINI_AVAILABLE = False
@@ -21,9 +22,9 @@ class GeminiModel(BaseAIModel):
 
     def __init__(self, config: dict = None):
         super().__init__(config)
-        self.api_key = os.getenv('GEMINI_API_KEY', self.config.get('api_key'))
+        self.api_key = os.getenv("GEMINI_API_KEY", self.config.get("api_key"))
         # Stable free-tier flash model; fallbacks cover retirements/quotas
-        self.model_name = self.config.get('model', 'gemini-3.5-flash-lite')
+        self.model_name = self.config.get("model", "gemini-3.5-flash-lite")
         self.client = None
 
         if self.api_key and GEMINI_AVAILABLE:
@@ -31,7 +32,7 @@ class GeminiModel(BaseAIModel):
 
     def _model_candidates(self) -> list:
         """Ordered Gemini models to try: primary first, then fallbacks."""
-        extras = self.config.get('fallback_models') or []
+        extras = self.config.get("fallback_models") or []
         if isinstance(extras, str):
             extras = [extras]
         candidates = []
@@ -42,7 +43,7 @@ class GeminiModel(BaseAIModel):
 
     @staticmethod
     def _error_code(error) -> Optional[int]:
-        for attr in ('code', 'status_code'):
+        for attr in ("code", "status_code"):
             value = getattr(error, attr, None)
             if isinstance(value, int):
                 return value
@@ -77,7 +78,7 @@ class GeminiModel(BaseAIModel):
         temperature: float = 0.7,
         max_tokens: int = 1000,
         top_p: Optional[float] = None,
-        **kwargs
+        **kwargs,
     ) -> str:
         """Generate using Gemini.
 
@@ -118,9 +119,7 @@ class GeminiModel(BaseAIModel):
             except Exception as e:
                 last_error = e
                 code = self._error_code(e)
-                self.logger.warning(
-                    f"Gemini model '{model_name}' failed (code {code}): {e}"
-                )
+                self.logger.warning(f"Gemini model '{model_name}' failed (code {code}): {e}")
                 # Only a model-level failure justifies trying the next
                 # candidate; auth/network errors fail immediately.
                 # 504 = the SDK deadline expired mid-generation; another
@@ -138,10 +137,10 @@ class GeminiModel(BaseAIModel):
     def get_model_info(self) -> dict:
         """Get model information"""
         return {
-            'name': 'Google Gemini',
-            'model': self.model_name,
-            'provider': 'Google',
-            'cost': 'FREE (15 req/min, 1M tokens/day)',
-            'available': self.is_available(),
-            'strengths': 'Fast, high quality, large context window'
+            "name": "Google Gemini",
+            "model": self.model_name,
+            "provider": "Google",
+            "cost": "FREE (15 req/min, 1M tokens/day)",
+            "available": self.is_available(),
+            "strengths": "Fast, high quality, large context window",
         }

@@ -1,5 +1,5 @@
 """Tests for exporters"""
-import pytest
+
 import os
 import tempfile
 from src.export.excel_exporter import ExcelExporter
